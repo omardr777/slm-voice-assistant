@@ -21,7 +21,7 @@ import numpy as np
 import sounddevice as sd
 
 from asr import ASRModule, Qwen3ASR
-from orchestrator import SLMClient, TextOrchestrator
+from orchestrator import BankingAPIClient, SLMClient, TextOrchestrator
 from tts import Qwen3TTS, TTSModule
 
 RECORD_SAMPLE_RATE = 16_000  # Hz, mono
@@ -130,6 +130,11 @@ def main() -> None:
     # Shared
     parser.add_argument("--device", type=str, default="auto", help="Torch device for ASR/TTS models")
     parser.add_argument("--debug", action="store_true", help="Print raw SLM output each turn")
+
+    # Backend
+    parser.add_argument("--backend-url", type=str, default="http://127.0.0.1:8001", help="Base URL of the BankCo FastAPI backend")
+    parser.add_argument("--username", type=str, default="demo@bankco.io", help="Backend account to authenticate this session as")
+    parser.add_argument("--password", type=str, default="demo1234", help="Password for --username")
     args = parser.parse_args()
 
     # --- Build components ---
@@ -146,7 +151,8 @@ def main() -> None:
 
     base_url = args.base_url or f"http://127.0.0.1:{args.slm_port}/v1"
     slm = SLMClient(model_name=args.slm_model, api_key=args.api_key, base_url=base_url)
-    orchestrator = TextOrchestrator(slm, debug=args.debug)
+    backend = BankingAPIClient(base_url=args.backend_url, username=args.username, password=args.password)
+    orchestrator = TextOrchestrator(slm, backend, debug=args.debug)
 
     # --- Run ---
     assistant = VoiceAssistant(asr=asr, orchestrator=orchestrator, tts=tts)

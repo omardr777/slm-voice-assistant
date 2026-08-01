@@ -10,8 +10,8 @@ Usage:
 
 import argparse
 import json
-import random
 
+import httpx
 from openai import OpenAI
 
 # ---------------------------------------------------------------------------
@@ -455,14 +455,129 @@ class SLMClient:
         return f"No valid tool call in SLM response, model returned {response}"
 
 
+class BackendError(Exception):
+    """Raised when a banking backend call can't be satisfied — missing
+    account/card, insufficient funds, an already-cancelled card, etc.
+    Caught by the orchestrator and turned into a clarifying response."""
+
+
+class BankingAPIClient:
+    """Thin client for the real BankCo FastAPI backend.
+
+    Logs in once at construction time and reuses the token for the whole
+    session — mirrors a real banking IVR, where the caller authenticates
+    once (e.g. via PIN) before reaching the conversational part.
+    """
+
+    def __init__(self, base_url: str, username: str, password: str):
+        self.http = httpx.Client(base_url=base_url, timeout=10)
+        response = self.http.post(
+            "/auth/login", data={"username": username, "password": password}
+        )
+        response.raise_for_status()
+        token = response.json()["access_token"]
+        self.http.headers["Authorization"] = f"Bearer {token}"
+
+    def _find_account_id(self, account_type: str) -> int:
+        response = self.http.get("/accounts", params={"type": account_type})
+        response.raise_for_status()
+        accounts = response.json()
+        if not accounts:
+            raise BackendError(f"no {account_type} account on file")
+        return accounts[0]["id"]
+
+    def _find_card_id(self, card_type: str | None, card_last_four: str | None) -> int:
+        params = {}
+        if card_type is not None:
+            params["type"] = card_type
+        if card_last_four is not None:
+            params["last_four"] = card_last_four
+        response = self.http.get("/cards", params=params)
+        response.raise_for_status()
+        cards = response.json()
+        if not cards:
+            raise BackendError("no matching card on file")
+        return cards[0]["id"]
+
+    def _post(self, path: str, json_body: dict | None = None) -> dict:
+        response = self.http.post(path, json=json_body or {})
+        if response.status_code >= 400:
+            raise BackendError(response.json().get("detail", "backend request failed"))
+        return response.json()
+
+    def check_balance(self, account_type: str) -> dict:
+        response = self.http.get("/accounts", params={"type": account_type})
+        response.raise_for_status()
+        accounts = response.json()
+        if not accounts:
+            raise BackendError(f"no {account_type} account on file")
+        return {"balance": accounts[0]["balance"]}
+
+    def get_statement(self, account_type: str, period: str | None) -> dict:
+        account_id = self._find_account_id(account_type)
+        self._post(
+            f"/accounts/{account_id}/statement",
+            {"period": period or "last_month"},
+        )
+        return {}
+
+    def transfer_money(self, amount: float, from_account: str, to_account: str) -> dict:
+        from_id = self._find_account_id(from_account)
+        to_id = self._find_account_id(to_account)
+        self._post(
+            "/transactions",
+            {"type": "transfer", "amount": amount, "from_account_id": from_id, "to_account_id": to_id},
+        )
+        return {}
+
+    def pay_bill(self, payee: str, amount: float, from_account: str | None) -> dict:
+        from_id = self._find_account_id(from_account or "checking")
+        self._post(
+            "/transactions",
+            {"type": "bill_payment", "amount": amount, "from_account_id": from_id, "payee": payee},
+        )
+        return {}
+
+    def cancel_card(self, card_type: str, card_last_four: str, reason: str | None) -> dict:
+        card_id = self._find_card_id(card_type, card_last_four)
+        self._post(f"/cards/{card_id}/cancel", {"reason": reason})
+        return {}
+
+    def replace_card(self, card_type: str, card_last_four: str) -> dict:
+        card_id = self._find_card_id(card_type, card_last_four)
+        self._post(f"/cards/{card_id}/replace")
+        return {}
+
+    def activate_card(self, card_last_four: str) -> dict:
+        card_id = self._find_card_id(None, card_last_four)
+        self._post(f"/cards/{card_id}/activate")
+        return {}
+
+    def reset_pin(self, card_type: str, card_last_four: str) -> dict:
+        card_id = self._find_card_id(card_type, card_last_four)
+        self._post(f"/cards/{card_id}/reset-pin")
+        return {}
+
+    def report_fraud(self, card_type: str, card_last_four: str | None, transaction_amount: float | None) -> dict:
+        card_id = self._find_card_id(card_type, card_last_four)
+        self._post(f"/cards/{card_id}/fraud-reports", {"transaction_amount": transaction_amount})
+        return {}
+
+
 # ---------------------------------------------------------------------------
 # Text Orchestrator
 # ---------------------------------------------------------------------------
 class TextOrchestrator:
     """Deterministic dialogue manager sitting between the user and the SLM."""
 
-    def __init__(self, slm_client: SLMClient, debug: bool = False):
+    def __init__(
+        self,
+        slm_client: SLMClient,
+        backend: BankingAPIClient,
+        debug: bool = False,
+    ):
         self.slm = slm_client
+        self.backend = backend
         self.debug = debug
         self.conversation_history: list[dict] = []
 
@@ -561,14 +676,44 @@ class TextOrchestrator:
         return f"Could you provide {', '.join(questions[:-1])}, and {questions[-1]}?"
 
     def execute_and_respond(self, function: str, arguments: dict) -> str:
-        api_result = self.call_backend_api(function, arguments)
+        try:
+            api_result = self.call_backend_api(function, arguments)
+        except BackendError as exc:
+            return f"I couldn't complete that: {exc}. Could you double check the details?"
         template = SUCCESS_TEMPLATES.get(function, "Done.")
         return template.format(**arguments, **api_result)
 
     def call_backend_api(self, function: str, arguments: dict) -> dict:
-        """Simulate a backend — returns extra data needed by templates."""
+        """Route a resolved function call to the real BankCo backend."""
         if function == "check_balance":
-            return {"balance": round(random.uniform(100, 25_000), 2)}
+            return self.backend.check_balance(arguments["account_type"])
+        if function == "get_statement":
+            return self.backend.get_statement(arguments["account_type"], arguments.get("period"))
+        if function == "transfer_money":
+            return self.backend.transfer_money(
+                arguments["amount"], arguments["from_account"], arguments["to_account"]
+            )
+        if function == "pay_bill":
+            return self.backend.pay_bill(
+                arguments["payee"], arguments["amount"], arguments.get("from_account")
+            )
+        if function == "cancel_card":
+            return self.backend.cancel_card(
+                arguments["card_type"], arguments["card_last_four"], arguments.get("reason")
+            )
+        if function == "replace_card":
+            return self.backend.replace_card(arguments["card_type"], arguments["card_last_four"])
+        if function == "activate_card":
+            return self.backend.activate_card(arguments["card_last_four"])
+        if function == "reset_pin":
+            return self.backend.reset_pin(arguments["card_type"], arguments["card_last_four"])
+        if function == "report_fraud":
+            return self.backend.report_fraud(
+                arguments["card_type"],
+                arguments.get("card_last_four"),
+                arguments.get("transaction_amount"),
+            )
+        # speak_to_human / greeting / goodbye / thank_you / intent_unclear: no backend call
         return {}
 
 
@@ -592,11 +737,25 @@ def main() -> None:
     parser.add_argument(
         "--debug", action="store_true", help="Print raw SLM output each turn"
     )
+    parser.add_argument(
+        "--backend-url", type=str, default="http://127.0.0.1:8001",
+        help="Base URL of the BankCo FastAPI backend",
+    )
+    parser.add_argument(
+        "--username", type=str, default="demo@bankco.io",
+        help="Backend account to authenticate this session as",
+    )
+    parser.add_argument(
+        "--password", type=str, default="demo1234", help="Password for --username"
+    )
     args = parser.parse_args()
 
     base_url = args.base_url or f"http://127.0.0.1:{args.port}/v1"
     slm = SLMClient(model_name=args.model, api_key=args.api_key, base_url=base_url)
-    orchestrator = TextOrchestrator(slm, debug=args.debug)
+    backend = BankingAPIClient(
+        base_url=args.backend_url, username=args.username, password=args.password
+    )
+    orchestrator = TextOrchestrator(slm, backend, debug=args.debug)
 
     print("BankCo Assistant (type 'quit' or 'exit' to stop)\n")
     try:

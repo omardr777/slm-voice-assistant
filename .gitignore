@@ -61,6 +61,12 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
+# BankCo backend dev database
+backend/bankco.db
+
+# BankCo SLM fine-tune outputs (large model artifacts, regenerate via training)
+bankco-slm-finetune/bankco-functiongemma-lora*/
+
 # Flask stuff:
 instance/
 .webassets-cache
@@ -210,3 +216,8 @@ __marimo__/
 models/
 archive/
 .DS_Store
+
+# Local tooling artifacts (Claude Code settings/logs, indxr cache, sandbox config)
+.claude/
+.indxr-cache/
+.ckignore
