@@ -5,7 +5,11 @@ Pure model inference, no speaker I/O.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import tempfile
 from typing import Protocol, runtime_checkable
+import wave
 
 import numpy as np
 
@@ -17,6 +21,49 @@ class TTSModule(Protocol):
     def synthesize(self, text: str) -> tuple[np.ndarray, int]:
         """Convert text to audio. Returns (mono float32 array, sample_rate)."""
         ...
+
+
+class MacSayTTS:
+    """Fast macOS system-voice backend for interactive demos."""
+
+    def synthesize(self, text: str) -> tuple[np.ndarray, int]:
+        aiff_path = None
+        wav_path = None
+        try:
+            with tempfile.NamedTemporaryFile(suffix=".aiff", delete=False) as tmp:
+                aiff_path = tmp.name
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+                wav_path = tmp.name
+            subprocess.run(
+                ["say", "-o", aiff_path, text],
+                check=True,
+                capture_output=True,
+                timeout=10,
+            )
+            subprocess.run(
+                ["afconvert", "-f", "WAVE", "-d", "LEI16", aiff_path, wav_path],
+                check=True,
+                capture_output=True,
+                timeout=10,
+            )
+            with wave.open(wav_path, "rb") as audio_file:
+                channels = audio_file.getnchannels()
+                sample_width = audio_file.getsampwidth()
+                sample_rate = audio_file.getframerate()
+                frames = audio_file.readframes(audio_file.getnframes())
+            if sample_width != 2:
+                raise ValueError(f"Unsupported macOS voice sample width: {sample_width}")
+            samples = np.frombuffer(frames, dtype="<i2").astype(np.float32) / 32768.0
+            if channels > 1:
+                samples = samples.reshape(-1, channels).mean(axis=1)
+            return samples, sample_rate
+        finally:
+            for path in (aiff_path, wav_path):
+                if path:
+                    try:
+                        os.unlink(path)
+                    except FileNotFoundError:
+                        pass
 
 
 class Qwen3TTS:
@@ -53,5 +100,9 @@ class Qwen3TTS:
             text=text,
             language="English",
             voice_clone_prompt=self.voice_clone_prompt,
+            non_streaming_mode=True,
+            # At 12 Hz this bounds synthesis to roughly 21 seconds and prevents
+            # a malformed generation from keeping the voice request open forever.
+            max_new_tokens=256,
         )
         return wavs[0], sr

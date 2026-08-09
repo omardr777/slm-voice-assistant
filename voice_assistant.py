@@ -22,7 +22,7 @@ import sounddevice as sd
 
 from asr import ASRModule, Qwen3ASR
 from orchestrator import BankingAPIClient, SLMClient, TextOrchestrator
-from tts import Qwen3TTS, TTSModule
+from tts import MacSayTTS, Qwen3TTS, TTSModule
 
 RECORD_SAMPLE_RATE = 16_000  # Hz, mono
 
@@ -126,6 +126,7 @@ def main() -> None:
     parser.add_argument("--tts-model", type=str, default="models/Qwen3-TTS-12Hz-0.6B-Base", help="Path to TTS model weights")
     parser.add_argument("--ref-audio", type=str, default="assets/default_voice.wav", help="Reference audio for TTS voice cloning")
     parser.add_argument("--ref-text", type=str, default="The birch canoe slid on the smooth planks. Glue the sheet.", help="Transcript of the reference audio")
+    parser.add_argument("--tts-backend", type=str, default="mac-say", choices=["mac-say", "qwen"], help="TTS backend")
 
     # Shared
     parser.add_argument("--device", type=str, default="auto", help="Torch device for ASR/TTS models")
@@ -141,13 +142,17 @@ def main() -> None:
     print("Loading ASR model...")
     asr = Qwen3ASR(model_path=args.asr_model, device=args.device)
 
-    print("Loading TTS model...")
-    tts = Qwen3TTS(
-        model_path=args.tts_model,
-        ref_audio_path=args.ref_audio,
-        ref_text=args.ref_text,
-        device=args.device,
-    )
+    if args.tts_backend == "mac-say":
+        print("Using macOS system TTS")
+        tts = MacSayTTS()
+    else:
+        print("Loading TTS model...")
+        tts = Qwen3TTS(
+            model_path=args.tts_model,
+            ref_audio_path=args.ref_audio,
+            ref_text=args.ref_text,
+            device=args.device,
+        )
 
     base_url = args.base_url or f"http://127.0.0.1:{args.slm_port}/v1"
     slm = SLMClient(model_name=args.slm_model, api_key=args.api_key, base_url=base_url)

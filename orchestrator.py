@@ -92,6 +92,46 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "send_to_beneficiary",
+            "description": "Send money to a beneficiary the user has already added",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "amount": {"type": "number", "description": "Amount to send in dollars"},
+                    "from_account": {
+                        "type": "string",
+                        "enum": ["checking", "savings"],
+                        "description": "Account to send the money from",
+                    },
+                    "beneficiary_name": {
+                        "type": "string",
+                        "description": "Name or nickname of the beneficiary",
+                    },
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_beneficiary",
+            "description": "Add another BankCo customer as a beneficiary",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "email": {"type": "string", "description": "Email address of the beneficiary"},
+                    "nickname": {"type": "string", "description": "Friendly name for the beneficiary"},
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "cancel_card",
             "description": "Cancel and deactivate a bank card",
             "parameters": {
@@ -317,6 +357,8 @@ FUNCTION_REQUIRED_ARGS: dict[str, list[str]] = {
     "activate_card": ["card_last_four"],
     "reset_pin": ["card_type", "card_last_four"],
     "transfer_money": ["amount", "from_account", "to_account"],
+    "send_to_beneficiary": ["amount", "from_account", "beneficiary_name"],
+    "add_beneficiary": ["email"],
     "check_balance": ["account_type"],
     "pay_bill": ["payee", "amount"],
     "get_statement": ["account_type"],
@@ -350,6 +392,14 @@ INDIVIDUAL_SLOT_PROMPTS: dict[str, dict[str, str]] = {
         "from_account": "which account to transfer from",
         "to_account": "which account to transfer to",
     },
+    "send_to_beneficiary": {
+        "amount": "the amount",
+        "from_account": "which account to send from",
+        "beneficiary_name": "the beneficiary's name",
+    },
+    "add_beneficiary": {
+        "email": "the beneficiary's email address",
+    },
     "check_balance": {
         "account_type": "the account type (checking, savings, or credit)",
     },
@@ -365,12 +415,28 @@ INDIVIDUAL_SLOT_PROMPTS: dict[str, dict[str, str]] = {
     },
 }
 
+ACCOUNT_ALIASES = {
+    "checking": "checking",
+    "checkin": "checking",
+    "check in": "checking",
+    "checking account": "checking",
+    "savings": "savings",
+    "saving": "savings",
+    "saveings": "savings",
+    "save ins": "savings",
+    "savings account": "savings",
+    "credit": "credit",
+    "credit account": "credit",
+}
+
 SUCCESS_TEMPLATES: dict[str, str] = {
     "cancel_card": "Done. Your {card_type} card ending in {card_last_four} has been cancelled.",
     "replace_card": "Done. A new {card_type} card will arrive in 5-7 business days.",
     "activate_card": "Your card ending in {card_last_four} is now active.",
     "reset_pin": "Your PIN has been reset. You'll receive a new PIN by mail in 3-5 days.",
     "transfer_money": "Done. Transferred ${amount:.2f} from {from_account} to {to_account}.",
+    "send_to_beneficiary": "Done. Sent ${amount:.2f} to {beneficiary_name} from {from_account}.",
+    "add_beneficiary": "Done. Added {display_name} as a beneficiary.",
     "check_balance": "Your {account_type} balance is ${balance:.2f}.",
     "pay_bill": "Done. Paid ${amount:.2f} to {payee}.",
     "get_statement": "I'm sending your {account_type} statement to your registered email.",
@@ -469,14 +535,22 @@ class BankingAPIClient:
     once (e.g. via PIN) before reaching the conversational part.
     """
 
-    def __init__(self, base_url: str, username: str, password: str):
+    def __init__(self, base_url: str, username: str, password: str, access_token: str | None = None):
         self.http = httpx.Client(base_url=base_url, timeout=10)
-        response = self.http.post(
-            "/auth/login", data={"username": username, "password": password}
+        if access_token:
+            self.set_access_token(access_token)
+        else:
+            response = self.http.post(
+                "/auth/login", data={"username": username, "password": password}
+            )
+            response.raise_for_status()
+            self.set_access_token(response.json()["access_token"])
+
+    def set_access_token(self, access_token: str) -> None:
+        """Use the browser's authenticated user for subsequent backend calls."""
+        self.http.headers["Authorization"] = (
+            access_token if access_token.lower().startswith("bearer ") else f"Bearer {access_token}"
         )
-        response.raise_for_status()
-        token = response.json()["access_token"]
-        self.http.headers["Authorization"] = f"Bearer {token}"
 
     def _find_account_id(self, account_type: str) -> int:
         response = self.http.get("/accounts", params={"type": account_type})
@@ -529,6 +603,49 @@ class BankingAPIClient:
             {"type": "transfer", "amount": amount, "from_account_id": from_id, "to_account_id": to_id},
         )
         return {}
+
+    def list_beneficiaries(self) -> list[dict]:
+        response = self.http.get("/beneficiaries")
+        response.raise_for_status()
+        return response.json()
+
+    def add_beneficiary(self, email: str, nickname: str | None) -> dict:
+        return self._post("/beneficiaries", {"email": email, "nickname": nickname})
+
+    def send_to_beneficiary(
+        self, amount: float, from_account: str, beneficiary_name: str
+    ) -> dict:
+        beneficiaries = self.list_beneficiaries()
+        requested = beneficiary_name.strip().lower()
+        beneficiary = next(
+            (
+                item
+                for item in beneficiaries
+                if requested
+                in {
+                    (item.get("nickname") or "").strip().lower(),
+                    (item.get("email") or "").strip().lower(),
+                    (item.get("email") or "").split("@", 1)[0].strip().lower(),
+                }
+            ),
+            None,
+        )
+        if beneficiary is None:
+            raise BackendError(f"no beneficiary named {beneficiary_name} on file")
+
+        from_id = self._find_account_id(from_account)
+        self._post(
+            "/transactions",
+            {
+                "type": "beneficiary_transfer",
+                "amount": amount,
+                "from_account_id": from_id,
+                "beneficiary_id": beneficiary["id"],
+            },
+        )
+        return {
+            "beneficiary_name": beneficiary.get("nickname") or beneficiary.get("email"),
+        }
 
     def pay_bill(self, payee: str, amount: float, from_account: str | None) -> dict:
         from_id = self._find_account_id(from_account or "checking")
@@ -601,6 +718,8 @@ class TextOrchestrator:
             self.conversation_history.append({"role": "assistant", "content": ""})
             return self.generate_clarification_response()
 
+        function_call = self.normalize_function_call(function_call)
+
         # 4. Record assistant turn in history (tool_calls format)
         args_str = (
             json.dumps(function_call["arguments"])
@@ -627,6 +746,25 @@ class TextOrchestrator:
 
     def reset(self) -> None:
         self.conversation_history = []
+
+    def normalize_function_call(self, function_call: dict) -> dict:
+        """Repair harmless cross-turn argument names from the small SLM."""
+        arguments = dict(function_call.get("arguments") or {})
+        for key in ("account_type", "from_account", "to_account"):
+            if key not in arguments or arguments[key] is None:
+                continue
+            value = str(arguments[key]).strip().lower()
+            arguments[key] = ACCOUNT_ALIASES.get(value)
+
+        if function_call.get("name") == "send_to_beneficiary":
+            if arguments.get("beneficiary_name") is None:
+                nickname = arguments.get("nickname")
+                email = arguments.get("email")
+                if nickname:
+                    arguments["beneficiary_name"] = nickname
+                elif email and "@" in email:
+                    arguments["beneficiary_name"] = email.split("@", 1)[0]
+        return {**function_call, "arguments": arguments}
 
     def handle_function_call(self, function_call: dict) -> str | None:
         name = function_call["name"]
@@ -693,6 +831,13 @@ class TextOrchestrator:
             return self.backend.transfer_money(
                 arguments["amount"], arguments["from_account"], arguments["to_account"]
             )
+        if function == "send_to_beneficiary":
+            return self.backend.send_to_beneficiary(
+                arguments["amount"], arguments["from_account"], arguments["beneficiary_name"]
+            )
+        if function == "add_beneficiary":
+            result = self.backend.add_beneficiary(arguments["email"], arguments.get("nickname"))
+            return {"display_name": result.get("nickname") or result.get("email")}
         if function == "pay_bill":
             return self.backend.pay_bill(
                 arguments["payee"], arguments["amount"], arguments.get("from_account")

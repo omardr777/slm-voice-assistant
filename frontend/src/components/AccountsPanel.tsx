@@ -26,6 +26,9 @@ export default function AccountsPanel() {
 
   useEffect(() => {
     refresh();
+    const handleDataChanged = () => void refresh();
+    window.addEventListener("bankco:data-changed", handleDataChanged);
+    return () => window.removeEventListener("bankco:data-changed", handleDataChanged);
   }, []);
 
   async function handleStatement(accountId: number) {

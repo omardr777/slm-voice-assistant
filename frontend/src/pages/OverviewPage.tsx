@@ -17,7 +17,7 @@ export default function OverviewPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    (async () => {
+    const refresh = async () => {
       try {
         const [accts, txs] = await Promise.all([banking.getAccounts(), banking.getTransactions()]);
         setAccounts(accts);
@@ -25,7 +25,11 @@ export default function OverviewPage() {
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Failed to load overview");
       }
-    })();
+    };
+    refresh();
+    const handleDataChanged = () => void refresh();
+    window.addEventListener("bankco:data-changed", handleDataChanged);
+    return () => window.removeEventListener("bankco:data-changed", handleDataChanged);
   }, []);
 
   const totalBalance = accounts

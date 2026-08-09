@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { HomeIcon, WalletIcon, CardIcon, ExchangeIcon, LogoutIcon, ShieldIcon } from "./icons";
+import VoiceAssistant from "./VoiceAssistant";
 
 const NAV_ITEMS = [
   { to: "/", label: "Overview", icon: HomeIcon, end: true },
@@ -63,6 +64,7 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
+      <VoiceAssistant />
     </div>
   );
 }

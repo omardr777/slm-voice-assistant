@@ -35,6 +35,9 @@ export default function TransactionsPanel() {
 
   useEffect(() => {
     refresh();
+    const handleDataChanged = () => void refresh();
+    window.addEventListener("bankco:data-changed", handleDataChanged);
+    return () => window.removeEventListener("bankco:data-changed", handleDataChanged);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
