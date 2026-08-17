@@ -1,6 +1,7 @@
 """Simple HTTP voice server — POST audio, get JSON + WAV back."""
 
-import argparse, asyncio, base64, io, os, sys, subprocess, tempfile, time, wave
+import argparse, asyncio, base64, io, json, os, sys, subprocess, tempfile, time, wave
+from collections.abc import Callable
 import numpy as np
 from fastapi import FastAPI, File, Header, UploadFile
 from fastapi.responses import JSONResponse
@@ -8,8 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from asr import Qwen3ASR
-from tts import MacSayTTS, Qwen3TTS
+from asr import MLXQwenASR, Qwen3ASR, WhisperTinyASR
+from tts import KokoroTTS, MacSayTTS, Qwen3TTS
 from orchestrator import SLMClient, BankingAPIClient, TextOrchestrator
 
 app = FastAPI()
@@ -72,9 +73,19 @@ def startup():
     if device == "auto":
         import torch
         device = "mps" if torch.backends.mps.is_available() else "cpu"
-    print(f"Loading ASR on {device}...")
-    asr_model = Qwen3ASR(device=device)
-    if args.tts_backend == "mac-say":
+    if args.asr_backend == "qwen-mlx":
+        print(f"Connecting to MLX Qwen ASR at {args.mlx_asr_url}...")
+        asr_model = MLXQwenASR(args.mlx_asr_url)
+    elif args.asr_backend == "whisper-tiny":
+        print("Loading Whisper Tiny ASR on CPU...")
+        asr_model = WhisperTinyASR()
+    else:
+        print(f"Loading Qwen ASR on {device}...")
+        asr_model = Qwen3ASR(device=device)
+    if args.tts_backend == "kokoro":
+        print(f"Loading Kokoro TTS ({args.kokoro_voice}) on {device}...")
+        tts_model = KokoroTTS(voice=args.kokoro_voice, device=device)
+    elif args.tts_backend == "mac-say":
         print("Using macOS system TTS")
         tts_model = MacSayTTS()
     else:
@@ -89,7 +100,12 @@ def startup():
     print("✓ Ready")
 
 
-def _run_pipeline(audio_data: bytes, suffix: str, authorization: str | None = None) -> dict:
+def _run_pipeline(
+    audio_data: bytes,
+    suffix: str,
+    authorization: str | None = None,
+    progress: Callable[[dict], None] | None = None,
+) -> dict:
     """Run blocking model work outside FastAPI's event loop."""
     global active_authorization
     if authorization:
@@ -101,6 +117,8 @@ def _run_pipeline(audio_data: bytes, suffix: str, authorization: str | None = No
     pcm_data = _decode_audio(audio_data, suffix)
     decoded_at = time.perf_counter()
     audio_np = np.frombuffer(pcm_data, dtype=np.int16).astype(np.float32) / 32768.0
+    if progress:
+        progress({"type": "stage", "stage": "transcribing"})
     transcript = asr_model.transcribe(audio_np, 16000)
     print(f"[ASR] {transcript[:200]}")
     asr_at = time.perf_counter()
@@ -108,15 +126,20 @@ def _run_pipeline(audio_data: bytes, suffix: str, authorization: str | None = No
         print(f"[TIMING] decode={decoded_at - started:.2f}s asr={asr_at - decoded_at:.2f}s total={asr_at - started:.2f}s")
         return {"transcript": "", "response": "I didn't catch that."}
 
+    if progress:
+        progress({"type": "stage", "stage": "thinking", "transcript": transcript})
     response_text = orchestrator.process_utterance(transcript) or "I'm not sure how to help with that."
     orchestrated_at = time.perf_counter()
+    if progress:
+        progress({
+            "type": "stage",
+            "stage": "synthesizing",
+            "transcript": transcript,
+            "response": response_text,
+        })
     tts_result = tts_model.synthesize(response_text)
     tts_at = time.perf_counter()
-    print(
-        f"[TIMING] decode={decoded_at - started:.2f}s asr={asr_at - decoded_at:.2f}s "
-        f"slm={orchestrated_at - asr_at:.2f}s tts={tts_at - orchestrated_at:.2f}s "
-        f"total={tts_at - started:.2f}s"
-    )
+    encode_started = time.perf_counter()
     result_data = {"transcript": transcript, "response": response_text}
     if tts_result is not None:
         if isinstance(tts_result, tuple):
@@ -130,7 +153,23 @@ def _run_pipeline(audio_data: bytes, suffix: str, authorization: str | None = No
             wf.setframerate(sample_rate)
             wf.writeframes((np.asarray(tts_audio) * 32767).astype(np.int16).tobytes())
         result_data["audio_base64"] = base64.b64encode(buf.getvalue()).decode()
+    encoded_at = time.perf_counter()
+    timings = getattr(orchestrator, "last_timings", {})
+    print(
+        f"[TIMING] decode={decoded_at - started:.3f}s "
+        f"asr={asr_at - decoded_at:.3f}s "
+        f"slm_http={timings.get('slm_ms', 0) / 1000:.3f}s "
+        f"backend={timings.get('backend_ms', 0) / 1000:.3f}s "
+        f"orchestration_total={timings.get('orchestrator_total_ms', 0) / 1000:.3f}s "
+        f"tts={tts_at - orchestrated_at:.3f}s "
+        f"wav_base64={encoded_at - encode_started:.3f}s "
+        f"total={encoded_at - started:.3f}s"
+    )
     return result_data
+
+
+def _stream_event(payload: dict) -> str:
+    return json.dumps(payload, separators=(",", ":")) + "\n"
 
 
 @app.post("/")
@@ -138,8 +177,10 @@ async def process_audio(
     audio: UploadFile = File(...),
     authorization: str | None = Header(default=None),
 ):
+    request_started = time.perf_counter()
     try:
         audio_data = await audio.read()
+        upload_read_at = time.perf_counter()
         print(f"[AUDIO] Received {len(audio_data)} bytes ({audio.content_type}, {audio.filename})")
         if len(audio_data) < 1000:
             return JSONResponse({"error": "Audio upload was empty or too short."}, status_code=400)
@@ -148,7 +189,16 @@ async def process_audio(
             asyncio.to_thread(_run_pipeline, audio_data, _audio_suffix(audio), authorization),
             timeout=PIPELINE_TIMEOUT_SECONDS,
         )
-        return JSONResponse(result)
+        pipeline_returned_at = time.perf_counter()
+        response = JSONResponse(result)
+        response_ready_at = time.perf_counter()
+        print(
+            f"[REQUEST_TIMING] upload_read={upload_read_at - request_started:.3f}s "
+            f"pipeline_wait={pipeline_returned_at - upload_read_at:.3f}s "
+            f"json_response={response_ready_at - pipeline_returned_at:.3f}s "
+            f"server_total={response_ready_at - request_started:.3f}s"
+        )
+        return response
     except asyncio.TimeoutError:
         print(f"[ERROR] Voice pipeline exceeded {PIPELINE_TIMEOUT_SECONDS}s")
         return JSONResponse(
@@ -163,6 +213,50 @@ async def process_audio(
         return JSONResponse({"error": str(e)[:200]}, status_code=500)
 
 
+@app.post("/stream")
+async def process_audio_stream(
+    audio: UploadFile = File(...),
+    authorization: str | None = Header(default=None),
+):
+    async def event_stream():
+        try:
+            audio_data = await audio.read()
+            if len(audio_data) < 1000:
+                yield _stream_event({"type": "error", "error": "Audio upload was empty or too short."})
+                return
+
+            loop = asyncio.get_running_loop()
+            events: asyncio.Queue[dict] = asyncio.Queue()
+
+            def progress(event: dict) -> None:
+                loop.call_soon_threadsafe(events.put_nowait, event)
+
+            task = asyncio.create_task(
+                asyncio.to_thread(_run_pipeline, audio_data, _audio_suffix(audio), authorization, progress)
+            )
+            yield _stream_event({"type": "stage", "stage": "transcribing"})
+
+            while True:
+                if task.done() and events.empty():
+                    break
+                try:
+                    event = await asyncio.wait_for(events.get(), timeout=0.1)
+                    yield _stream_event(event)
+                except asyncio.TimeoutError:
+                    continue
+
+            result = await asyncio.wait_for(task, timeout=PIPELINE_TIMEOUT_SECONDS)
+            yield _stream_event({"type": "complete", "result": result})
+        except asyncio.TimeoutError:
+            yield _stream_event({"type": "error", "error": "Voice processing timed out. Please try again."})
+        except Exception as exc:
+            print(f"[ERROR] Streaming voice pipeline: {exc}")
+            yield _stream_event({"type": "error", "error": str(exc)[:200]})
+
+    from fastapi.responses import StreamingResponse
+    return StreamingResponse(event_stream(), media_type="application/x-ndjson")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "ready": asr_model is not None and tts_model is not None and orchestrator is not None}
@@ -175,7 +269,10 @@ if __name__ == "__main__":
     parser.add_argument("--slm-port", type=int, default=8002)
     parser.add_argument("--backend-port", type=int, default=8001)
     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "mps"])
-    parser.add_argument("--tts-backend", type=str, default="mac-say", choices=["mac-say", "qwen"])
+    parser.add_argument("--asr-backend", type=str, default="qwen", choices=["qwen", "qwen-mlx", "whisper-tiny"])
+    parser.add_argument("--mlx-asr-url", type=str, default="http://127.0.0.1:8007")
+    parser.add_argument("--tts-backend", type=str, default="kokoro", choices=["kokoro", "mac-say", "qwen"])
+    parser.add_argument("--kokoro-voice", type=str, default="af_heart")
     global args
     args = parser.parse_args()
     uvicorn.run(app, host="127.0.0.1", port=args.port)

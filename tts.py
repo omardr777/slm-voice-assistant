@@ -66,6 +66,30 @@ class MacSayTTS:
                         pass
 
 
+class KokoroTTS:
+    """Fast 82M-parameter Kokoro voice using the local MPS/CPU runtime."""
+
+    def __init__(self, voice: str = "af_heart", device: str = "auto"):
+        from kokoro import KPipeline
+
+        if device == "auto":
+            import torch
+            device = "mps" if torch.backends.mps.is_available() else "cpu"
+        self.pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M", device=device)
+        self.voice = voice
+
+    def synthesize(self, text: str) -> tuple[np.ndarray, int]:
+        chunks = []
+        for result in self.pipeline(text, voice=self.voice):
+            audio = result.audio
+            if hasattr(audio, "detach"):
+                audio = audio.detach().cpu().numpy()
+            chunks.append(np.asarray(audio, dtype=np.float32))
+        if not chunks:
+            return np.zeros(0, dtype=np.float32), 24000
+        return np.concatenate(chunks), 24000
+
+
 class Qwen3TTS:
     """Qwen3-TTS-12Hz-0.6B-Base wrapper (voice-clone mode).
 

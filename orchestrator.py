@@ -10,6 +10,8 @@ Usage:
 
 import argparse
 import json
+import re
+import time
 
 import httpx
 from openai import OpenAI
@@ -124,6 +126,19 @@ TOOLS = [
                     "email": {"type": "string", "description": "Email address of the beneficiary"},
                     "nickname": {"type": "string", "description": "Friendly name for the beneficiary"},
                 },
+                "required": [],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_beneficiaries",
+            "description": "List the user's saved beneficiaries",
+            "parameters": {
+                "type": "object",
+                "properties": {},
                 "required": [],
                 "additionalProperties": False,
             },
@@ -359,6 +374,7 @@ FUNCTION_REQUIRED_ARGS: dict[str, list[str]] = {
     "transfer_money": ["amount", "from_account", "to_account"],
     "send_to_beneficiary": ["amount", "from_account", "beneficiary_name"],
     "add_beneficiary": ["email"],
+    "list_beneficiaries": [],
     "check_balance": ["account_type"],
     "pay_bill": ["payee", "amount"],
     "get_statement": ["account_type"],
@@ -437,6 +453,7 @@ SUCCESS_TEMPLATES: dict[str, str] = {
     "transfer_money": "Done. Transferred ${amount:.2f} from {from_account} to {to_account}.",
     "send_to_beneficiary": "Done. Sent ${amount:.2f} to {beneficiary_name} from {from_account}.",
     "add_beneficiary": "Done. Added {display_name} as a beneficiary.",
+    "list_beneficiaries": "{beneficiary_summary}",
     "check_balance": "Your {account_type} balance is ${balance:.2f}.",
     "pay_bill": "Done. Paid ${amount:.2f} to {payee}.",
     "get_statement": "I'm sending your {account_type} statement to your registered email.",
@@ -470,12 +487,15 @@ SYSTEM_PROMPT = {
     ),
 }
 
+MAX_CONTEXT_MESSAGES = 8
+
 
 class SLMClient:
     """Lightweight client for a llama.cpp / Ollama / vLLM / remote server."""
 
     def __init__(self, model_name: str, api_key: str, base_url: str):
         self.model_name = model_name
+        self.last_latency_ms = 0.0
         self.client = OpenAI(
             base_url=base_url,
             api_key=api_key,
@@ -486,16 +506,20 @@ class SLMClient:
         function-call dict ``{"name": ..., "arguments": ...}`` or an error
         string if no valid tool call could be extracted.
         """
-        messages = [SYSTEM_PROMPT] + conversation_history
+        messages = [SYSTEM_PROMPT] + conversation_history[-MAX_CONTEXT_MESSAGES:]
 
-        chat_response = self.client.chat.completions.create(
-            model=self.model_name,
-            messages=messages,
-            temperature=0,
-            tools=TOOLS,
-            tool_choice="required",
-            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
-        )
+        started = time.perf_counter()
+        try:
+            chat_response = self.client.chat.completions.create(
+                model=self.model_name,
+                messages=messages,
+                temperature=0,
+                tools=TOOLS,
+                tool_choice="required",
+                extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+            )
+        finally:
+            self.last_latency_ms = (time.perf_counter() - started) * 1000
         response = chat_response.choices[0].message
 
         # --- Path A: proper tool_calls in the response ---
@@ -552,9 +576,15 @@ class BankingAPIClient:
             access_token if access_token.lower().startswith("bearer ") else f"Bearer {access_token}"
         )
 
+    @staticmethod
+    def _raise_for_status(response: httpx.Response) -> None:
+        if response.status_code == 401:
+            raise BackendError("your BankCo session has expired; please sign in again")
+        response.raise_for_status()
+
     def _find_account_id(self, account_type: str) -> int:
         response = self.http.get("/accounts", params={"type": account_type})
-        response.raise_for_status()
+        self._raise_for_status(response)
         accounts = response.json()
         if not accounts:
             raise BackendError(f"no {account_type} account on file")
@@ -567,7 +597,7 @@ class BankingAPIClient:
         if card_last_four is not None:
             params["last_four"] = card_last_four
         response = self.http.get("/cards", params=params)
-        response.raise_for_status()
+        self._raise_for_status(response)
         cards = response.json()
         if not cards:
             raise BackendError("no matching card on file")
@@ -575,13 +605,15 @@ class BankingAPIClient:
 
     def _post(self, path: str, json_body: dict | None = None) -> dict:
         response = self.http.post(path, json=json_body or {})
+        if response.status_code == 401:
+            raise BackendError("your BankCo session has expired; please sign in again")
         if response.status_code >= 400:
             raise BackendError(response.json().get("detail", "backend request failed"))
         return response.json()
 
     def check_balance(self, account_type: str) -> dict:
         response = self.http.get("/accounts", params={"type": account_type})
-        response.raise_for_status()
+        self._raise_for_status(response)
         accounts = response.json()
         if not accounts:
             raise BackendError(f"no {account_type} account on file")
@@ -606,7 +638,7 @@ class BankingAPIClient:
 
     def list_beneficiaries(self) -> list[dict]:
         response = self.http.get("/beneficiaries")
-        response.raise_for_status()
+        self._raise_for_status(response)
         return response.json()
 
     def add_beneficiary(self, email: str, nickname: str | None) -> dict:
@@ -697,6 +729,7 @@ class TextOrchestrator:
         self.backend = backend
         self.debug = debug
         self.conversation_history: list[dict] = []
+        self.last_timings: dict[str, float] = {}
 
     def process_utterance(self, transcript: str) -> str | None:
         """Full turn: user text in -> bot response out."""
@@ -708,7 +741,11 @@ class TextOrchestrator:
         self.conversation_history.append({"role": "user", "content": transcript})
 
         # 2. Call SLM
-        function_call = self.slm.invoke(self.conversation_history)
+        turn_started = time.perf_counter()
+        function_call = self._deterministic_function_call(transcript)
+        if function_call is None:
+            function_call = self.slm.invoke(self.conversation_history)
+        self.last_timings = {"slm_ms": self.slm.last_latency_ms}
 
         if self.debug:
             print(f"  [DEBUG] SLM returned: {function_call}")
@@ -742,10 +779,19 @@ class TextOrchestrator:
         self.conversation_history.append(tool_call_msg)
 
         # 5. Route through orchestrator logic — None signals end of conversation
-        return self.handle_function_call(function_call)
+        response = self.handle_function_call(function_call)
+        self.last_timings["orchestrator_total_ms"] = (time.perf_counter() - turn_started) * 1000
+        return response
 
     def reset(self) -> None:
         self.conversation_history = []
+
+    @staticmethod
+    def _deterministic_function_call(transcript: str) -> dict | None:
+        normalized = transcript.lower()
+        if "beneficiar" in normalized and re.search(r"\b(list|show|who)\b", normalized):
+            return {"name": "list_beneficiaries", "arguments": {}}
+        return None
 
     def normalize_function_call(self, function_call: dict) -> dict:
         """Repair harmless cross-turn argument names from the small SLM."""
@@ -771,10 +817,13 @@ class TextOrchestrator:
         arguments = function_call.get("arguments", {})
 
         if name == "goodbye":
+            self.reset()
             return None
 
         if name == "intent_unclear":
-            return self.generate_clarification_response()
+            response = self.generate_clarification_response()
+            self.reset()
+            return response
 
         # Check for missing required args
         missing = self.get_missing_args(name, arguments)
@@ -814,12 +863,19 @@ class TextOrchestrator:
         return f"Could you provide {', '.join(questions[:-1])}, and {questions[-1]}?"
 
     def execute_and_respond(self, function: str, arguments: dict) -> str:
+        started = time.perf_counter()
         try:
             api_result = self.call_backend_api(function, arguments)
         except BackendError as exc:
-            return f"I couldn't complete that: {exc}. Could you double check the details?"
+            self.last_timings["backend_ms"] = (time.perf_counter() - started) * 1000
+            response = f"I couldn't complete that: {exc}. Could you double check the details?"
+            self.reset()
+            return response
+        self.last_timings["backend_ms"] = (time.perf_counter() - started) * 1000
         template = SUCCESS_TEMPLATES.get(function, "Done.")
-        return template.format(**arguments, **api_result)
+        response = template.format(**{**api_result, **arguments})
+        self.reset()
+        return response
 
     def call_backend_api(self, function: str, arguments: dict) -> dict:
         """Route a resolved function call to the real BankCo backend."""
@@ -838,6 +894,12 @@ class TextOrchestrator:
         if function == "add_beneficiary":
             result = self.backend.add_beneficiary(arguments["email"], arguments.get("nickname"))
             return {"display_name": result.get("nickname") or result.get("email")}
+        if function == "list_beneficiaries":
+            beneficiaries = self.backend.list_beneficiaries()
+            if not beneficiaries:
+                return {"beneficiary_summary": "You don't have any beneficiaries on file"}
+            names = [item.get("nickname") or item.get("email") for item in beneficiaries]
+            return {"beneficiary_summary": "Your beneficiaries are: " + ", ".join(names)}
         if function == "pay_bill":
             return self.backend.pay_bill(
                 arguments["payee"], arguments["amount"], arguments.get("from_account")

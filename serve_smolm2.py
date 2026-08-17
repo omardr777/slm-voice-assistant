@@ -16,15 +16,24 @@ app = FastAPI(title="SmolLM2-BankCo-Server")
 
 MODEL_NAME = "HuggingFaceTB/SmolLM2-135M-Instruct"
 ADAPTER_PATH = "bankco-slm-finetune/models/smollm2-135m-lora"
-MAX_NEW_TOKENS = 80
+MODEL_DEVICE = os.getenv("BANKCO_SLM_DEVICE", "cpu")
+QUANTIZE = os.getenv("BANKCO_SLM_QUANTIZE", "none")
+MAX_NEW_TOKENS = int(os.getenv("BANKCO_SLM_MAX_NEW_TOKENS", "64"))
+MODEL_DTYPE = torch.float16 if MODEL_DEVICE == "mps" else torch.float32
 
 # ── Load once at startup ──
 print(f"Loading {MODEL_NAME}...")
-base = AutoModelForCausalLM.from_pretrained(MODEL_NAME, torch_dtype=torch.float32)
+base = AutoModelForCausalLM.from_pretrained(MODEL_NAME, torch_dtype=MODEL_DTYPE)
 model = PeftModel.from_pretrained(base, ADAPTER_PATH)
+if QUANTIZE == "int8":
+    model = torch.ao.quantization.quantize_dynamic(
+        model, {torch.nn.Linear}, dtype=torch.qint8
+    )
+if MODEL_DEVICE != "cpu":
+    model.to(MODEL_DEVICE)
 tokenizer = AutoTokenizer.from_pretrained(ADAPTER_PATH)
 model.eval()
-print("✓ Model loaded")
+print(f"✓ Model loaded (device={MODEL_DEVICE}, quantize={QUANTIZE}, max_tokens={MAX_NEW_TOKENS})")
 
 
 class ChatMessage(BaseModel):
@@ -36,7 +45,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     messages: list[ChatMessage]
     temperature: float = 0.1
-    max_tokens: int = 80
+    max_tokens: int = MAX_NEW_TOKENS
 
 
 @app.post("/v1/chat/completions")
@@ -60,9 +69,12 @@ def chat(req: ChatRequest):
 
     text = tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     inputs = tokenizer(text, return_tensors="pt")
-    with torch.no_grad():
+    if MODEL_DEVICE != "cpu":
+        inputs = {key: value.to(MODEL_DEVICE) for key, value in inputs.items()}
+    with torch.inference_mode():
         out = model.generate(**inputs, max_new_tokens=req.max_tokens, temperature=req.temperature, do_sample=True if req.temperature > 0 else False)
-    resp = tokenizer.decode(out[0][len(inputs.input_ids[0]):], skip_special_tokens=True).strip()
+    input_length = inputs["input_ids"].shape[1]
+    resp = tokenizer.decode(out[0][input_length:], skip_special_tokens=True).strip()
 
     # Try to parse as JSON tool call
     tool_calls = None
@@ -94,7 +106,7 @@ def chat(req: ChatRequest):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "device": MODEL_DEVICE, "quantize": QUANTIZE}
 
 
 if __name__ == "__main__":

@@ -15,8 +15,9 @@ Browser (React) → Voice HTTP Server (FastAPI) → ASR → SLM → Orchestrator
 | Service | Port | Command | Status |
 |---|---|---|---|
 | Banking Backend | 8001 | `cd backend && uvicorn app.main:app --port 8001` | ✓ running |
-| SmolLM2 Inference | 8002 | `python serve_smolm2.py --port 8002` | ✓ running |
-| Voice HTTP Server | 8766 | `python voice_http_server.py --port 8766 --slm-port 8002` | ✓ running |
+| SmolLM2 Inference | 8002 | `python serve_smolm2_mlx.py --port 8002` | ✓ running |
+| Qwen3-ASR MLX | 8007 | `.venv-mlx/bin/python serve_qwen_asr_mlx.py --port 8007` | ✓ running |
+| Voice HTTP Server | 8766 | `python voice_http_server.py --port 8766 --slm-port 8002 --asr-backend qwen-mlx` | ✓ running |
 | React Frontend | 5173 | `cd frontend && npm run dev` | ✓ running |
 
 **To restart all services after reboot:**
@@ -29,15 +30,19 @@ source .venv/bin/activate
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001 &
 sleep 2
 
-# 2. SmolLM2
-python serve_smolm2.py --port 8002 &
+# 2. SmolLM2 MLX
+python serve_smolm2_mlx.py --port 8002 &
 sleep 30  # model loading takes ~30s
 
-# 3. Voice server
-python voice_http_server.py --port 8766 --slm-port 8002 &
+# 3. Qwen3-ASR MLX (separate environment; transformers 5.x)
+.venv-mlx/bin/python serve_qwen_asr_mlx.py --port 8007 &
+sleep 45  # model loading takes ~40s
+
+# 4. Voice server
+python voice_http_server.py --port 8766 --slm-port 8002 --asr-backend qwen-mlx --mlx-asr-url http://127.0.0.1:8007 &
 sleep 45  # ASR+TTS loading takes ~40s
 
-# 4. Frontend
+# 5. Frontend
 cd frontend && npm run dev &
 ```
 
@@ -47,11 +52,12 @@ cd frontend && npm run dev &
 
 | File | Purpose |
 |---|---|
-| `voice_http_server.py` | HTTP endpoint (POST /) — receives WebM audio, runs ASR→SLM→TTS, returns JSON + base64 WAV |
-| `serve_smolm2.py` | FastAPI wrapper that loads SmolLM2-135M + LoRA adapter; exposes `/v1/chat/completions` (OpenAI-compatible) |
+| `voice_http_server.py` | HTTP endpoint (POST /) — receives WebM audio, runs MLX ASR→MLX SLM→Kokoro TTS, returns JSON + base64 WAV; `/stream` provides NDJSON progress |
+| `serve_smolm2_mlx.py` | MLX FastAPI wrapper for `models/smollm2-135m-bankco-mlx-fp16`; exposes `/v1/chat/completions` (OpenAI-compatible) |
+| `serve_qwen_asr_mlx.py` | Isolated MLX Qwen3-ASR-0.6B-8bit service on port 8007 |
 | `orchestrator.py` | `SLMClient` (OpenAI SDK client for SLM) + `TextOrchestrator` (dialogue manager + response templates) + `BankingAPIClient` (backend API client) |
-| `asr.py` | `Qwen3ASR` — wraps Qwen3-ASR-0.6B, transcribes audio to text |
-| `tts.py` | `Qwen3TTS` — wraps Qwen3-TTS-12Hz-0.6B-Base with voice cloning from `assets/default_voice.wav` |
+| `asr.py` | Qwen PyTorch, MLX Qwen client, and optional Whisper Tiny ASR backends |
+| `tts.py` | `KokoroTTS` — fast default 82M TTS voice, plus macOS `say` and Qwen3 voice-clone backends |
 | `frontend/src/components/VoiceAssistant.tsx` | React component — floating circle button with chat panel. Records via MediaRecorder, POSTs to :8766, plays audio response |
 | `bankco-slm-finetune/scripts/modal_train_smollm.py` | Modal (cloud) training script for SmolLM2 |
 | `bankco-slm-finetune/scripts/train_mlx.py` | MLX training script for Mac (FunctionGemma) |
@@ -89,6 +95,10 @@ human handoff, and greeting/goodbye/thanks/clarification. Beneficiary transfers
 resolve by nickname, email, or email local-part and use the authenticated
 browser account.
 
+Qwen ASR remains the default for banking accuracy. Whisper Tiny English is
+available for latency experiments with `--asr-backend whisper-tiny`; it is
+faster but should be accuracy-tested before becoming the default.
+
 ---
 
 ## Known Issues
@@ -96,7 +106,7 @@ browser account.
 ### Voice upload (fixed)
 - **Status**: Fixed and verified with WebM and Safari-style MP4 fixtures
 - **Root cause**: The browser was sending a real upload, but the local Homebrew `ffmpeg` binary was broken by an `x265` library version mismatch; the client also hard-coded WebM and did not guard empty recordings
-- **Fix**: `VoiceAssistant.tsx` negotiates WebM/Opus or MP4, forwards the logged-in browser JWT, records with a 250 ms timeslice, handles microphone/empty-upload errors, surfaces non-2xx server responses, refreshes banking views after a voice action, and times out stalled requests. `voice_http_server.py` chooses the uploaded container, cleans up temp files, runs model work off the event loop, uses the request's authenticated user, auto-selects Apple MPS, uses fast macOS system TTS by default, warms ASR/TTS at startup, logs stage timings, bounds the pipeline, and exposes `GET /health`. Qwen TTS remains available with `--tts-backend qwen` and is capped at 256 codec tokens.
+- **Fix**: `VoiceAssistant.tsx` negotiates WebM/Opus or MP4, forwards the logged-in browser JWT, records with a 250 ms timeslice, handles microphone/empty-upload errors, surfaces non-2xx server responses, refreshes banking views after a voice action, and times out stalled requests. `voice_http_server.py` chooses the uploaded container, cleans up temp files, runs model work off the event loop, uses the request's authenticated user, auto-selects Apple MPS, uses Kokoro-82M neural TTS by default, warms ASR/TTS at startup, logs stage timings, bounds the pipeline, and exposes `GET /health`. macOS `say` remains available with `--tts-backend mac-say`; Qwen voice cloning remains available with `--tts-backend qwen` and is capped at 256 codec tokens.
 - **Debugging**: Check browser console and `/tmp/voice-http.log`. Restart the voice server after repairing ffmpeg if `/health` is unavailable
 - **Fallback**: The orchestrator pipeline works perfectly in isolation — test with:
   ```python
@@ -140,7 +150,7 @@ browser account.
 - `ffmpeg` installed (`brew install ffmpeg`)
 - Node.js for frontend
 - Key pip packages: `fastapi uvicorn transformers peft torch openai sounddevice numpy websockets`
-- ASR/TTS: `qwen-asr qwen-tts` (pinned to transformers==4.57.6)
+- ASR/TTS: `qwen-asr qwen-tts kokoro faster-whisper`; optional MLX Qwen ASR uses isolated `.venv-mlx/`
 
 ---
 

@@ -1,0 +1,9 @@
+# For scripts/expand_dataset.py, scripts/server.py, scripts/build_viewer.py —
+# runs locally (no CUDA needed, just API calls). Already installed in the
+# main project's .venv if you set that up for backend/orchestrator.py.
+openai
+anthropic
+google-genai
+fastapi
+uvicorn[standard]
+pydantic

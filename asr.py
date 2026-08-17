@@ -39,3 +39,45 @@ class Qwen3ASR:
     def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
         results = self.model.transcribe(audio=(audio, sample_rate))
         return results[0].text
+
+
+class WhisperTinyASR:
+    """Small CPU ASR option for latency experiments."""
+
+    def __init__(self):
+        from faster_whisper import WhisperModel
+
+        self.model = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+
+    def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
+        segments, _ = self.model.transcribe(
+            audio,
+            language="en",
+            beam_size=1,
+            vad_filter=True,
+            condition_on_previous_text=False,
+        )
+        return " ".join(segment.text.strip() for segment in segments).strip()
+
+
+class MLXQwenASR:
+    """Client for the isolated MLX Qwen3-ASR service."""
+
+    def __init__(self, base_url: str = "http://127.0.0.1:8007"):
+        import httpx
+        import soundfile as sf
+
+        self.http = httpx.Client(base_url=base_url, timeout=30)
+        self._soundfile = sf
+
+    def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
+        import io
+
+        buffer = io.BytesIO()
+        self._soundfile.write(buffer, audio, sample_rate, format="WAV", subtype="PCM_16")
+        response = self.http.post(
+            "/v1/audio/transcriptions",
+            files={"audio": ("audio.wav", buffer.getvalue(), "audio/wav")},
+        )
+        response.raise_for_status()
+        return response.json()["text"]

@@ -20,9 +20,9 @@ import threading
 import numpy as np
 import sounddevice as sd
 
-from asr import ASRModule, Qwen3ASR
+from asr import ASRModule, Qwen3ASR, WhisperTinyASR
 from orchestrator import BankingAPIClient, SLMClient, TextOrchestrator
-from tts import MacSayTTS, Qwen3TTS, TTSModule
+from tts import KokoroTTS, MacSayTTS, Qwen3TTS, TTSModule
 
 RECORD_SAMPLE_RATE = 16_000  # Hz, mono
 
@@ -121,12 +121,14 @@ def main() -> None:
 
     # ASR
     parser.add_argument("--asr-model", type=str, default="models/Qwen3-ASR-0.6B", help="Path to ASR model weights")
+    parser.add_argument("--asr-backend", type=str, default="qwen", choices=["qwen", "whisper-tiny"], help="ASR backend")
 
     # TTS
     parser.add_argument("--tts-model", type=str, default="models/Qwen3-TTS-12Hz-0.6B-Base", help="Path to TTS model weights")
     parser.add_argument("--ref-audio", type=str, default="assets/default_voice.wav", help="Reference audio for TTS voice cloning")
     parser.add_argument("--ref-text", type=str, default="The birch canoe slid on the smooth planks. Glue the sheet.", help="Transcript of the reference audio")
-    parser.add_argument("--tts-backend", type=str, default="mac-say", choices=["mac-say", "qwen"], help="TTS backend")
+    parser.add_argument("--tts-backend", type=str, default="kokoro", choices=["kokoro", "mac-say", "qwen"], help="TTS backend")
+    parser.add_argument("--kokoro-voice", type=str, default="af_heart", help="Kokoro voice name")
 
     # Shared
     parser.add_argument("--device", type=str, default="auto", help="Torch device for ASR/TTS models")
@@ -139,10 +141,17 @@ def main() -> None:
     args = parser.parse_args()
 
     # --- Build components ---
-    print("Loading ASR model...")
-    asr = Qwen3ASR(model_path=args.asr_model, device=args.device)
+    if args.asr_backend == "whisper-tiny":
+        print("Loading Whisper Tiny ASR...")
+        asr = WhisperTinyASR()
+    else:
+        print("Loading ASR model...")
+        asr = Qwen3ASR(model_path=args.asr_model, device=args.device)
 
-    if args.tts_backend == "mac-say":
+    if args.tts_backend == "kokoro":
+        print(f"Loading Kokoro TTS ({args.kokoro_voice})...")
+        tts = KokoroTTS(voice=args.kokoro_voice, device=args.device)
+    elif args.tts_backend == "mac-say":
         print("Using macOS system TTS")
         tts = MacSayTTS()
     else:

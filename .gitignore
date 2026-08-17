@@ -61,11 +61,19 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
-# BankCo backend dev database
+# BankCo dev databases
 backend/bankco.db
+bankco.db
 
 # BankCo SLM fine-tune outputs (large model artifacts, regenerate via training)
 bankco-slm-finetune/bankco-functiongemma-lora*/
+bankco-slm-finetune/bankco-functiongemma-mlx*/
+bankco-slm-finetune/viewer.html
+bankco-slm-finetune/data/*_full.jsonl
+bankco-slm-finetune/data/*_rejected.jsonl
+
+# Local tooling config
+.mcp.json
 
 # Flask stuff:
 instance/
@@ -144,6 +152,7 @@ celerybeat.pid
 .env
 .envrc
 .venv
+.venv-mlx/
 env/
 venv/
 ENV/
