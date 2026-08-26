@@ -55,9 +55,9 @@ cd frontend && npm run dev &
 | `voice_http_server.py` | HTTP endpoint (POST /) — receives WebM audio, runs MLX ASR→MLX SLM→Kokoro TTS, returns JSON + base64 WAV; `/stream` provides NDJSON progress |
 | `serve_smolm2_mlx.py` | MLX FastAPI wrapper for `models/smollm2-135m-bankco-mlx-fp16`; exposes `/v1/chat/completions` (OpenAI-compatible) |
 | `serve_qwen_asr_mlx.py` | Isolated MLX Qwen3-ASR-0.6B-8bit service on port 8007 |
-| `orchestrator.py` | `SLMClient` (OpenAI SDK client for SLM) + `TextOrchestrator` (dialogue manager + response templates) + `BankingAPIClient` (backend API client) |
-| `asr.py` | Qwen PyTorch, MLX Qwen client, and optional Whisper Tiny ASR backends |
-| `tts.py` | `KokoroTTS` — fast default 82M TTS voice, plus macOS `say` and Qwen3 voice-clone backends |
+| `voice/orchestrator.py` | `SLMClient` (OpenAI SDK client for SLM) + `TextOrchestrator` (dialogue manager + response templates) + `BankingAPIClient` (backend API client) |
+| `voice/asr.py` | Qwen PyTorch, MLX Qwen client, and optional Whisper Tiny ASR backends |
+| `voice/tts.py` | `KokoroTTS` — fast default 82M TTS voice, plus macOS `say` and Qwen3 voice-clone backends |
 | `frontend/src/components/VoiceAssistant.tsx` | React component — floating circle button with chat panel. Records via MediaRecorder, POSTs to :8766, plays audio response |
 | `bankco-slm-finetune/scripts/modal_train_smollm.py` | Modal (cloud) training script for SmolLM2 |
 | `bankco-slm-finetune/scripts/train_mlx.py` | MLX training script for Mac (FunctionGemma) |
@@ -110,16 +110,16 @@ faster but should be accuracy-tested before becoming the default.
 - **Debugging**: Check browser console and `/tmp/voice-http.log`. Restart the voice server after repairing ffmpeg if `/health` is unavailable
 - **Fallback**: The orchestrator pipeline works perfectly in isolation — test with:
   ```python
-  from orchestrator import SLMClient, TextOrchestrator, BankingAPIClient
+  from voice.orchestrator import SLMClient, TextOrchestrator, BankingAPIClient
   slm = SLMClient("model", "not-needed", "http://127.0.0.1:8002/v1")
-  backend = BankingAPIClient("http://127.0.0.1:8001", "demo@bankco.com", "demo123")
+  backend = BankingAPIClient("http://127.0.0.1:8001", "demo@bankco.io", "demo1234")
   orch = TextOrchestrator(slm, backend)
   print(orch.process_utterance("What is my checking balance?"))
   # Returns: "Your checking balance is $2500.00."
   ```
 
 ### Demo credentials
-- **Banking dashboard**: `demo@bankco.com` / `demo123`
+- **Banking dashboard**: `demo@bankco.io` / `demo1234`
 - **Frontend URL**: http://localhost:5173
 
 ---

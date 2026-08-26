@@ -1,17 +1,15 @@
 """Simple HTTP voice server — POST audio, get JSON + WAV back."""
 
-import argparse, asyncio, base64, io, json, os, sys, subprocess, tempfile, time, wave
+import argparse, asyncio, base64, io, json, os, subprocess, tempfile, time, wave
 from collections.abc import Callable
 import numpy as np
 from fastapi import FastAPI, File, Header, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-sys.path.insert(0, os.path.dirname(__file__))
-
-from asr import MLXQwenASR, Qwen3ASR, WhisperTinyASR
-from tts import KokoroTTS, MacSayTTS, Qwen3TTS
-from orchestrator import SLMClient, BankingAPIClient, TextOrchestrator
+from voice.asr import MLXQwenASR, Qwen3ASR, WhisperTinyASR
+from voice.tts import KokoroTTS, MacSayTTS, Qwen3TTS
+from voice.orchestrator import SLMClient, BankingAPIClient, TextOrchestrator
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -92,7 +90,7 @@ def startup():
         print(f"Loading TTS on {device}...")
         tts_model = Qwen3TTS(device=device)
     slm = SLMClient("model", "not-needed", f"http://127.0.0.1:{args.slm_port}/v1")
-    backend = BankingAPIClient(f"http://127.0.0.1:{args.backend_port}", "demo@bankco.com", "demo123")
+    backend = BankingAPIClient(f"http://127.0.0.1:{args.backend_port}", "demo@bankco.io", "demo1234")
     orchestrator = TextOrchestrator(slm, backend, debug=False)
     print("Warming up ASR/TTS...")
     asr_model.transcribe(np.zeros(1600, dtype=np.float32), 16000)

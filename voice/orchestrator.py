@@ -1,14 +1,10 @@
-"""BankCo Voice Assistant — Text-based orchestrator (Stage 1).
+"""BankCo voice orchestrator.
 
 Pairs a lightweight SLM client (OpenAI-compatible API) with a deterministic
-orchestrator that handles slot elicitation, dialogue control, and simulated
-backend execution.
-
-Usage:
-    python orchestrator.py --model model --port 11434 [--debug]
+orchestrator that handles slot elicitation, dialogue control, and backend
+execution.
 """
 
-import argparse
 import json
 import re
 import time
@@ -922,62 +918,3 @@ class TextOrchestrator:
             )
         # speak_to_human / greeting / goodbye / thank_you / intent_unclear: no backend call
         return {}
-
-
-# ---------------------------------------------------------------------------
-# CLI entry-point
-# ---------------------------------------------------------------------------
-def main() -> None:
-    parser = argparse.ArgumentParser(description="BankCo text assistant (Stage 1)")
-    parser.add_argument(
-        "--model", type=str, default="model", help="Model name served by the backend"
-    )
-    parser.add_argument(
-        "--port", type=int, default=8000, help="Port of the OpenAI-compatible server"
-    )
-    parser.add_argument(
-        "--api-key", type=str, default="EMPTY", help="API key (default EMPTY)"
-    )
-    parser.add_argument(
-        "--base-url", type=str, default=None, help="Base URL for remote deployment (overrides --port)"
-    )
-    parser.add_argument(
-        "--debug", action="store_true", help="Print raw SLM output each turn"
-    )
-    parser.add_argument(
-        "--backend-url", type=str, default="http://127.0.0.1:8001",
-        help="Base URL of the BankCo FastAPI backend",
-    )
-    parser.add_argument(
-        "--username", type=str, default="demo@bankco.io",
-        help="Backend account to authenticate this session as",
-    )
-    parser.add_argument(
-        "--password", type=str, default="demo1234", help="Password for --username"
-    )
-    args = parser.parse_args()
-
-    base_url = args.base_url or f"http://127.0.0.1:{args.port}/v1"
-    slm = SLMClient(model_name=args.model, api_key=args.api_key, base_url=base_url)
-    backend = BankingAPIClient(
-        base_url=args.backend_url, username=args.username, password=args.password
-    )
-    orchestrator = TextOrchestrator(slm, backend, debug=args.debug)
-
-    print("BankCo Assistant (type 'quit' or 'exit' to stop)\n")
-    try:
-        while True:
-            user_input = input("You: ").strip()
-            if not user_input:
-                continue
-            response = orchestrator.process_utterance(user_input)
-            if response is None:
-                print("Bot: Goodbye! Thanks for calling BankCo.")
-                break
-            print(f"Bot: {response}")
-    except (KeyboardInterrupt, EOFError):
-        print("\nBot: Goodbye! Thanks for calling BankCo.")
-
-
-if __name__ == "__main__":
-    main()

@@ -224,6 +224,7 @@ __marimo__/
 # Project-specific
 models/
 archive/
+.run/
 .DS_Store
 
 # Local tooling artifacts (Claude Code settings/logs, indxr cache, sandbox config)

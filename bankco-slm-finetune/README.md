@@ -1,8 +1,8 @@
 # BankCo SLM Fine-tuning
 
 Training data for a small function-calling model that replicates the intent
-routing done by `orchestrator.py` in the main `distil-voice-assistant-banking`
-project — but built against the **real backend** (`backend/app/`) we built
+routing done by `voice/orchestrator.py` in the main BankCo project — but
+built against the **real backend** (`backend/app/`) we built
 there, not the original demo's fixed 14-function schema. Kept as a separate
 project since the fine-tuning workflow (Unsloth, GPU training) is independent
 of the running voice-assistant app.
@@ -62,8 +62,7 @@ conversation here trains on **every** assistant turn at once — SFT with
 Conversations include: single-turn complete requests, progressive multi-turn
 slot-filling (args filled in across turns), topic switches mid-conversation,
 multi-operation conversations, `intent_unclear` recovery, and ASR-artifact
-noise (filler words, homophones, word splits) on a subset of user turns —
-mirroring the patterns in the original project's `slm-finetuning/data-analysis.md`.
+noise (filler words, homophones, word splits) on a subset of user turns.
 
 ## Regenerating
 
@@ -238,7 +237,7 @@ Output: a LoRA adapter (and optional GGUF) under `bankco-functiongemma-lora/`
 - [ ] Actually run the expansion (needs `OPENAI_API_KEY`, costs real money)
 - [ ] Run training on the CUDA machine against the expanded data
 - [ ] Evaluate the fine-tuned model on `data/test_full.jsonl`
-- [ ] Wire the resulting GGUF into `orchestrator.py` as an alternative to the original banking SLM
+- [ ] Wire the resulting GGUF into `voice/orchestrator.py` as an alternative to the current banking SLM
 
 ### SmolLM2 Modal training
 
