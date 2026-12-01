@@ -92,7 +92,7 @@ PIDS+=("$!")
 wait_for_health "http://127.0.0.1:8766/health" "voice-server" 120 || exit 1
 
 # 5. Frontend (port 5173)
-(cd "$ROOT/frontend" && exec "$ROOT/frontend/node_modules/.bin/vite") \
+(cd "$ROOT/frontend" && exec "$ROOT/frontend/node_modules/.bin/vite" --host 127.0.0.1) \
   >"$LOG_DIR/frontend.log" 2>&1 &
 PIDS+=("$!")
 
