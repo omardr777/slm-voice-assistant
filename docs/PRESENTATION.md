@@ -8,6 +8,8 @@
 | [presentation/slides.html](presentation/slides.html) | The same slides for a browser, offline. Download it first; right arrow for the next step, F for full screen |
 | [presentation/Speaker Script.docx](<presentation/Speaker Script.docx>) | What each speaker says, with click cues, timing and expected questions |
 | [presentation/slides-backup.pdf](presentation/slides-backup.pdf) | The same slides without animation |
+| [presentation/talk-agenda.md](presentation/talk-agenda.md) | The agreed story, order, speakers and the evidence behind each number |
+| [presentation/evidence/](presentation/evidence/) | The comparison on slides 5 and 11: `compare.py` and every raw answer |
 
 The film is not finished. When it is, add it as the first slide of `Presentation.pptx`.
 
@@ -15,6 +17,13 @@ To change them, edit `presentation/src/deck.html` or `presentation/src/script.py
 `node build.mjs` (browser slides and PDF, needs Chrome), `uv run --no-project --with python-docx python script.py`
 (script; it reports any click that does not match the slides), then `node extract.mjs` and
 `uv run --no-project --with python-docx --with python-pptx python pptx_build.py` (PowerPoint). This replaces edits made in PowerPoint.
+
+**Order:** film and overview (Omar), the gap (Hadi Al-Shalabi), pipeline and data (Hadi Al Abuallairat), fine-tuning (Ali),
+Mohammed's request step by step (Raed), results and limits (Hassan), live demo (Omar). Three promises return through the
+talk: private, no ML team, low cost. Before presenting, the demo account needs a debit card ending in 7410.
+
+To repeat the comparison, run `python docs/presentation/evidence/compare.py ours` or `base` (Apple Silicon, MLX), or
+`gemini` (needs `google-genai` and `GEMINI_API_KEY`; costs about $0.75 and stops at $2). It replaces the saved answers.
 
 ## Explainer slides and videos
 
@@ -26,7 +35,7 @@ To change them, edit `presentation/src/deck.html` or `presentation/src/script.py
 
 **Slides:** move with the arrow keys or space. Some slides reveal in steps.
 
-**Accuracy numbers:** if asked, say that 97% is on generated test data and is an upper bound ([why](PROJECT.md#measured-results)).
+**Accuracy numbers:** if asked, say that 97% (96.5% in the presentation, from a second sample) is on generated test data and is an upper bound ([why](PROJECT.md#measured-results)).
 
 ## Change a video
 

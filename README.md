@@ -45,7 +45,8 @@ Something wrong? See [docs/SETUP.md](docs/SETUP.md).
 | How do I install, run and fix problems? | [docs/SETUP.md](docs/SETUP.md) |
 | How does the code work? APIs, functions, limits | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | How do I make data, train, and test a model? | [docs/TRAINING.md](docs/TRAINING.md) |
-| Slides and videos | [docs/PRESENTATION.md](docs/PRESENTATION.md) |
+| Graduation presentation (20 minutes, six speakers) | [PowerPoint slides](docs/presentation/Presentation.pptx) · [speaker script](<docs/presentation/Speaker Script.docx>) · [agenda and evidence](docs/presentation/talk-agenda.md) |
+| All slides and videos, and how to change them | [docs/PRESENTATION.md](docs/PRESENTATION.md) |
 | The full ARTI 511 report | [docs/report/REPORT.md](docs/report/REPORT.md) |
 | I am an AI agent working on this repo | [AGENTS.md](AGENTS.md) |
 

@@ -55,6 +55,19 @@ from the same generator. We have no human-written test results yet.
 | Report, 4-bit, 200 samples | 89.5% (84.5–93.0) | 63.0% (56.1–69.4) | 86 ms |
 | `eval_slm.py` in this repo, 16-bit, 200 other samples | 98.5% | 96.5% | 133 ms |
 
+**Compared with other models** (22 December 2026, one set of 200 generated requests for all):
+
+| Model | Function correct | Function and values correct | Median time | Fee per 1,000 requests |
+|---|---|---|---|---|
+| SmolLM2-135M, untrained, functions in the prompt | 21.0% | 3.0% | 264 ms | none |
+| **SmolLM2-135M with our LoRA** | 98.5% | **96.5%** | **122 ms** | none |
+| Gemini 3.5 Flash, default | 99.0% | 96.5% | 1,813 ms | $3.65 |
+| Gemini 3.5 Flash, low thinking | 99.0% | 97.0% | 1,237 ms | $2.56 |
+
+Say "about the same accuracy on this test", not "better than Gemini": Gemini wrote the training and test data, and its
+time includes the internet. "None" means no fee per request; the computer still costs money.
+Script and raw answers: [presentation/evidence/](presentation/evidence/).
+
 A full voice turn takes about 0.44 s on a warm Apple Silicon laptop (report). Older notes mention 59% function
 accuracy: that was a chat-format mismatch between training and serving, not the model.
 

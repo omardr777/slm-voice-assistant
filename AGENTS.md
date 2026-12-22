@@ -32,6 +32,8 @@ training data, also run `eval_slm.py`. The *Smoke test* workflow in GitHub Actio
   A mismatch once cut measured accuracy from 99% to 59%.
 - **Serve 16-bit weights, not 4-bit.** 4-bit drops exact match from 97% to 63%.
 - **Call the 97% an upper bound.** The test data comes from the same generator as the training data.
+- **Never say we beat Gemini.** Accuracy was about the same on generated data that Gemini wrote ([numbers](docs/PROJECT.md#measured-results)).
+- **Don't edit `Presentation.pptx` or `Speaker Script.docx` by hand:** they are built from `docs/presentation/src/` ([how](docs/PRESENTATION.md)).
 - Code must run on Windows: use `pathlib`, pass `encoding="utf-8"`, avoid bash-only steps. MLX exists only on Apple Silicon.
 - `.gitignore` hides `lib/`, `build/` and `models/`. After adding files run `git status` and check they appear.
 - Keep `LICENSE`, `NOTICE` and the "Modified from" headers: parts of the code come from Distil Labs' VoiceTeller (Apache 2.0).
