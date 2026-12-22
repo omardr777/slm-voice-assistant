@@ -1,0 +1,3742 @@
+{
+ "model": "ours",
+ "thinking": null,
+ "price": [
+  1.5,
+  9.0
+ ],
+ "date": "2026-12-22",
+ "rows": [
+  {
+   "i": 0,
+   "user": "ok see ya",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 181.6130829975009
+  },
+  {
+   "i": 1,
+   "user": "Um can I get checking statement for last month",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 172.08779114298522
+  },
+  {
+   "i": 2,
+   "user": "Move 10.00 from savings to checking",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 10,
+     "from_account": "savings",
+     "to_account": "checking"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 10.0,
+     "from_account": "savings",
+     "to_account": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 211.38354111462831
+  },
+  {
+   "i": 3,
+   "user": "Hello",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 100.77758296392858
+  },
+  {
+   "i": 4,
+   "user": "Thank you, goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 105.93945882283151
+  },
+  {
+   "i": 5,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 104.59570796228945
+  },
+  {
+   "i": 6,
+   "user": "Hi",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 100.73779104277492
+  },
+  {
+   "i": 7,
+   "user": "Transfer 450 dollars from savings to pay it",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {
+     "payee": "Student Loan Corp",
+     "amount": 450,
+     "from_account": "savings"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 450,
+     "from_account": "savings",
+     "to_account": " Student Loan Corp"
+    }
+   },
+   "fn": false,
+   "exact": false,
+   "lenient": false,
+   "ms": 199.11045813933015
+  },
+  {
+   "i": 8,
+   "user": "Hello there",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 95.25370807386935
+  },
+  {
+   "i": 9,
+   "user": "thx bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 106.76583298482001
+  },
+  {
+   "i": 10,
+   "user": "That is all, bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 108.05733315646648
+  },
+  {
+   "i": 11,
+   "user": "Reset pin for credit card 9900",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9900"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9900"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 199.5739578269422
+  },
+  {
+   "i": 12,
+   "user": "Hey",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 116.72891699708998
+  },
+  {
+   "i": 13,
+   "user": "I need to send money to Sarah.",
+   "want": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "beneficiary_name": "Sarah"
+    }
+   },
+   "got": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "beneficiary_name": "Sarah"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 174.32774999178946
+  },
+  {
+   "i": 14,
+   "user": "The last four are 1122",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1122"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1122"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 217.18645910732448
+  },
+  {
+   "i": 15,
+   "user": "Reset pin",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {}
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 111.1385419499129
+  },
+  {
+   "i": 16,
+   "user": "I want to reset the pin for my debit card 5566",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_last_four": "5566",
+     "card_type": "debit"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "5566"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 209.80133395642042
+  },
+  {
+   "i": 17,
+   "user": "I would like to pull up my checking account statement",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 153.2955840229988
+  },
+  {
+   "i": 18,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 120.27358287014067
+  },
+  {
+   "i": 19,
+   "user": "Hey",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 101.68149997480214
+  },
+  {
+   "i": 20,
+   "user": "Um hi, like, I received my card today",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 118.9065829385072
+  },
+  {
+   "i": 21,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 116.15720787085593
+  },
+  {
+   "i": 22,
+   "user": "Add zack at bankco dot io as Zack",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "zack@bankco.io",
+     "nickname": "Zack"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "zack@bankco.io",
+     "nickname": "Zack"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 190.54870889522135
+  },
+  {
+   "i": 23,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 119.26154210232198
+  },
+  {
+   "i": 24,
+   "user": "Hello",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 115.48070912249386
+  },
+  {
+   "i": 25,
+   "user": "Hello there",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 113.04416600614786
+  },
+  {
+   "i": 26,
+   "user": "Hello",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 120.71229214780033
+  },
+  {
+   "i": 27,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 127.27366713806987
+  },
+  {
+   "i": 28,
+   "user": "Hi",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 116.19545798748732
+  },
+  {
+   "i": 29,
+   "user": "Goodbye.",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 115.38583389483392
+  },
+  {
+   "i": 30,
+   "user": "Thanks a lot",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 126.75249995663762
+  },
+  {
+   "i": 31,
+   "user": "What is my savings account statement looking like",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "savings",
+     "period": "last_month"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "fn": true,
+   "exact": false,
+   "lenient": false,
+   "ms": 151.29866707138717
+  },
+  {
+   "i": 32,
+   "user": "Ok bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 113.45004220493138
+  },
+  {
+   "i": 33,
+   "user": "Can you also check my checking balance?",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 153.85983395390213
+  },
+  {
+   "i": 34,
+   "user": "Activate card ending 9991",
+   "want": {
+    "name": "activate_card",
+    "arguments": {
+     "card_last_four": "9991"
+    }
+   },
+   "got": {
+    "name": "activate_card",
+    "arguments": {
+     "card_last_four": "9991"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 153.38620799593627
+  },
+  {
+   "i": 35,
+   "user": "Need to reset pin",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {}
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 97.75783400982618
+  },
+  {
+   "i": 36,
+   "user": "Reset pin for credit card ending in 9988",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9988"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9988"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 193.8008749857545
+  },
+  {
+   "i": 37,
+   "user": "Transfer fifty dollars from checking to savings",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 50,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 50,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 235.00824999064207
+  },
+  {
+   "i": 38,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 117.79237515293062
+  },
+  {
+   "i": 39,
+   "user": "Hello",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 112.73650010116398
+  },
+  {
+   "i": 40,
+   "user": "Thank you very much",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 125.73145795613527
+  },
+  {
+   "i": 41,
+   "user": "Check my checking account balance please",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 137.4781250488013
+  },
+  {
+   "i": 42,
+   "user": "Last year",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "savings",
+     "period": "last_year"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "savings",
+     "period": "last_year"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 191.24616705812514
+  },
+  {
+   "i": 43,
+   "user": "Hello, I got my new plastic in the mail",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "intent_unclear",
+    "arguments": {}
+   },
+   "fn": false,
+   "exact": false,
+   "lenient": false,
+   "ms": 111.30395787768066
+  },
+  {
+   "i": 44,
+   "user": "And the amount is 750",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "from_account": "savings",
+     "to_account": "checking",
+     "amount": 750
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 750,
+     "from_account": "savings",
+     "to_account": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 238.98804211057723
+  },
+  {
+   "i": 45,
+   "user": "Thank you, goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 112.11370909586549
+  },
+  {
+   "i": 46,
+   "user": "Thanks, goodbye!",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 117.37195798195899
+  },
+  {
+   "i": 47,
+   "user": "Um send 10 dollars to uh Sam",
+   "want": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "amount": 10,
+     "beneficiary_name": "Sam"
+    }
+   },
+   "got": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "amount": 10,
+     "beneficiary_name": "Sam"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 196.56541687436402
+  },
+  {
+   "i": 48,
+   "user": "Hello, cancel credit card 9012",
+   "want": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9012"
+    }
+   },
+   "got": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9012"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 170.1836248394102
+  },
+  {
+   "i": 49,
+   "user": "Can you check my savings account",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 135.44929213821888
+  },
+  {
+   "i": 50,
+   "user": "Hey",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 98.02987496368587
+  },
+  {
+   "i": 51,
+   "user": "That is all, goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 98.02670800127089
+  },
+  {
+   "i": 52,
+   "user": "uh hey can u help me turn on my new credit card",
+   "want": {
+    "name": "activate_card",
+    "arguments": {}
+   },
+   "got": {
+    "name": "activate_card",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 97.16908284462988
+  },
+  {
+   "i": 53,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 98.75033400021493
+  },
+  {
+   "i": 54,
+   "user": "Okay, bye now.",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 120.86300016380847
+  },
+  {
+   "i": 55,
+   "user": "Pay State University tuition 3500 dollars",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {
+     "amount": 3500,
+     "payee": "State University"
+    }
+   },
+   "got": {
+    "name": "pay_bill",
+    "arguments": {
+     "payee": "State University",
+     "amount": 3500
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 188.43374983407557
+  },
+  {
+   "i": 56,
+   "user": "Send Mike 50 dollars from checking",
+   "want": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "amount": 50,
+     "from_account": "checking",
+     "beneficiary_name": "Mike"
+    }
+   },
+   "got": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "amount": 50,
+     "from_account": "checking",
+     "beneficiary_name": "Mike"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 242.95837501995265
+  },
+  {
+   "i": 57,
+   "user": "Thanks",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 120.31208304688334
+  },
+  {
+   "i": 58,
+   "user": "I would like to activate my card please",
+   "want": {
+    "name": "activate_card",
+    "arguments": {}
+   },
+   "got": {
+    "name": "activate_card",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 114.12304197438061
+  },
+  {
+   "i": 59,
+   "user": "Greetings",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 114.83283317647874
+  },
+  {
+   "i": 60,
+   "user": "Add zack@bankco.io with nickname Zach",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "zack@bankco.io",
+     "nickname": "Zach"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "zack@bankco.io",
+     "nickname": "Zach"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 197.45562504976988
+  },
+  {
+   "i": 61,
+   "user": "Send me a replacement please",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9988"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "9988"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 182.8787918202579
+  },
+  {
+   "i": 62,
+   "user": "Thanks so much for the help",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 119.87495794892311
+  },
+  {
+   "i": 63,
+   "user": "From savings",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {
+     "amount": 3500,
+     "from_account": "savings",
+     "payee": "State University"
+    }
+   },
+   "got": {
+    "name": "pay_bill",
+    "arguments": {
+     "amount": 3500,
+     "from_account": "savings",
+     "payee": "State University"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 217.0556248165667
+  },
+  {
+   "i": 64,
+   "user": "Check checking",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 139.71187477000058
+  },
+  {
+   "i": 65,
+   "user": "Good morning",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 105.50304199568927
+  },
+  {
+   "i": 66,
+   "user": "last four are 3141 and amount is 33.33",
+   "want": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "3141",
+     "transaction_amount": 33.33
+    }
+   },
+   "got": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "3141",
+     "transaction_amount": 33.33
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 259.84966685064137
+  },
+  {
+   "i": 67,
+   "user": "From checking account",
+   "want": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "beneficiary_name": "Chris",
+     "amount": 50,
+     "from_account": "checking"
+    }
+   },
+   "got": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "beneficiary_name": "Chris",
+     "amount": 50,
+     "from_account": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 237.9996671807021
+  },
+  {
+   "i": 68,
+   "user": "Use checking.",
+   "want": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "beneficiary_name": "Sarah",
+     "amount": 200,
+     "from_account": "checking"
+    }
+   },
+   "got": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "beneficiary_name": "Sarah",
+     "amount": 200,
+     "from_account": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 269.6227498818189
+  },
+  {
+   "i": 69,
+   "user": "Credit card",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "credit"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "credit"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 159.41254189237952
+  },
+  {
+   "i": 70,
+   "user": "Hello",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 117.1228748280555
+  },
+  {
+   "i": 71,
+   "user": "Please cancel my debit card",
+   "want": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "debit"
+    }
+   },
+   "got": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "debit"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 154.72424984909594
+  },
+  {
+   "i": 72,
+   "user": "Amount was 25 bucks",
+   "want": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "2468",
+     "transaction_amount": 25
+    }
+   },
+   "got": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "2468",
+     "transaction_amount": 25
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 265.852167038247
+  },
+  {
+   "i": 73,
+   "user": "Appreciate your help, bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 126.13379210233688
+  },
+  {
+   "i": 74,
+   "user": "Get my checking statement for last month",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 187.86370800808072
+  },
+  {
+   "i": 75,
+   "user": "Exit",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 120.91775005683303
+  },
+  {
+   "i": 76,
+   "user": "Hi there",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 115.20979087799788
+  },
+  {
+   "i": 77,
+   "user": "see ya",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 116.00000015459955
+  },
+  {
+   "i": 78,
+   "user": "Bye bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 115.21233385428786
+  },
+  {
+   "i": 79,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 122.81120894476771
+  },
+  {
+   "i": 80,
+   "user": "Hi",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 114.5839998498559
+  },
+  {
+   "i": 81,
+   "user": "Thank you so much",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 126.62366684526205
+  },
+  {
+   "i": 82,
+   "user": "Can you do that money thing with the account?",
+   "want": {
+    "name": "intent_unclear",
+    "arguments": {}
+   },
+   "got": {
+    "name": "intent_unclear",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 131.29954203031957
+  },
+  {
+   "i": 83,
+   "user": "Hey",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 117.84170800819993
+  },
+  {
+   "i": 84,
+   "user": "Credit card",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 154.90320906974375
+  },
+  {
+   "i": 85,
+   "user": "Uh, hey, I need to reset pin on debit card ending in two two one one",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "2211"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "221"
+    }
+   },
+   "fn": true,
+   "exact": false,
+   "lenient": false,
+   "ms": 203.81374983116984
+  },
+  {
+   "i": 86,
+   "user": "Hello assistant",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 101.99112514965236
+  },
+  {
+   "i": 87,
+   "user": "Can I talk to fraud department?",
+   "want": {
+    "name": "speak_to_human",
+    "arguments": {
+     "department": "fraud"
+    }
+   },
+   "got": {
+    "name": "speak_to_human",
+    "arguments": {
+     "department": "fraud"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 140.00229095108807
+  },
+  {
+   "i": 88,
+   "user": "Hello bank.",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 94.51658301986754
+  },
+  {
+   "i": 89,
+   "user": "Uh send me my checking statement right away",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 130.91962481848896
+  },
+  {
+   "i": 90,
+   "user": "It is damaged",
+   "want": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "1029",
+     "reason": "damaged"
+    }
+   },
+   "got": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "1029",
+     "reason": "damaged"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 207.29579194448888
+  },
+  {
+   "i": 91,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 102.17933403328061
+  },
+  {
+   "i": 92,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 107.19295800663531
+  },
+  {
+   "i": 93,
+   "user": "Transfer 899.99 from checking to savings",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 899.99,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 899.99,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 238.13299997709692
+  },
+  {
+   "i": 94,
+   "user": "Bye bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 105.63295893371105
+  },
+  {
+   "i": 95,
+   "user": "Actually use my checking account",
+   "want": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "amount": 300,
+     "beneficiary_name": "Emma",
+     "from_account": "checking"
+    }
+   },
+   "got": {
+    "name": "send_to_beneficiary",
+    "arguments": {
+     "amount": 300,
+     "beneficiary_name": "Emma",
+     "from_account": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 217.28450013324618
+  },
+  {
+   "i": 96,
+   "user": "Credit card ending in 2020 for 175 dollars",
+   "want": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "2020",
+     "transaction_amount": 175
+    }
+   },
+   "got": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "2020",
+     "transaction_amount": 175
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 224.33570818975568
+  },
+  {
+   "i": 97,
+   "user": "Thanks, goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 98.86754211038351
+  },
+  {
+   "i": 98,
+   "user": "Uh I need my credit card statement from uh last month",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "credit",
+     "period": "last_month"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "credit",
+     "period": "last_month"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 160.404333146289
+  },
+  {
+   "i": 99,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 95.64158297143877
+  },
+  {
+   "i": 100,
+   "user": "Add paul@bankco.io as Paul",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "paul@bankco.io",
+     "nickname": "Paul"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "paul@bankco.io",
+     "nickname": "Paul"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 178.80058381706476
+  },
+  {
+   "i": 101,
+   "user": "Can you tell me my savings balance?",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 133.00520787015557
+  },
+  {
+   "i": 102,
+   "user": "uh I wanna pay my phone bill",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {
+     "payee": "phone carrier"
+    }
+   },
+   "got": {
+    "name": "pay_bill",
+    "arguments": {
+     "payee": "phone company"
+    }
+   },
+   "fn": true,
+   "exact": false,
+   "lenient": false,
+   "ms": 122.33779113739729
+  },
+  {
+   "i": 103,
+   "user": "Hey, um, pay my phone bill please",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {
+     "payee": "phone company"
+    }
+   },
+   "got": {
+    "name": "pay_bill",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": false,
+   "lenient": false,
+   "ms": 95.33029212616384
+  },
+  {
+   "i": 104,
+   "user": "bye bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 101.72758321277797
+  },
+  {
+   "i": 105,
+   "user": "Bye bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 97.99629193730652
+  },
+  {
+   "i": 106,
+   "user": "Good morning",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 99.6979579795152
+  },
+  {
+   "i": 107,
+   "user": "And reset my pin for credit card 1357",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "1357"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "1357"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 188.67379100993276
+  },
+  {
+   "i": 108,
+   "user": "trans fer 350 buckz from checkin to savin",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 350,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 350,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 198.76645784825087
+  },
+  {
+   "i": 109,
+   "user": "Bye bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 102.78066713362932
+  },
+  {
+   "i": 110,
+   "user": "Please activate card 9988",
+   "want": {
+    "name": "activate_card",
+    "arguments": {
+     "card_last_four": "9988"
+    }
+   },
+   "got": {
+    "name": "activate_card",
+    "arguments": {
+     "card_last_four": "9988"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 141.68287510983646
+  },
+  {
+   "i": 111,
+   "user": "I need to turn on card 5543",
+   "want": {
+    "name": "activate_card",
+    "arguments": {
+     "card_last_four": "5543"
+    }
+   },
+   "got": {
+    "name": "activate_card",
+    "arguments": {
+     "card_last_four": "5543"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 149.4051250629127
+  },
+  {
+   "i": 112,
+   "user": "Reset pin for debit card 3333",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_last_four": "3333",
+     "card_type": "debit"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_last_four": "3333",
+     "card_type": "debit"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 185.44537504203618
+  },
+  {
+   "i": 113,
+   "user": "Hey",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 97.91825013235211
+  },
+  {
+   "i": 114,
+   "user": "Hi I need a replacement debit card for number 1234",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_last_four": "1234",
+     "card_type": "debit"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1234"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 186.97937484830618
+  },
+  {
+   "i": 115,
+   "user": "Get statement for checking account for last month",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 155.28208389878273
+  },
+  {
+   "i": 116,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 98.05929195135832
+  },
+  {
+   "i": 117,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 102.11437498219311
+  },
+  {
+   "i": 118,
+   "user": "Hi, I need to reset my pin for debit card 1122",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1122"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1122"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 178.71666699647903
+  },
+  {
+   "i": 119,
+   "user": "thanks. bye!",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 98.65116700530052
+  },
+  {
+   "i": 120,
+   "user": "Uhh add a beneficiary uh hannah at bankco dot io",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "hannah@bankco.io"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "hannah@bankco.io"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 142.1339160297066
+  },
+  {
+   "i": 121,
+   "user": "Greetings",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 102.90754213929176
+  },
+  {
+   "i": 122,
+   "user": "Report fraud please",
+   "want": {
+    "name": "report_fraud",
+    "arguments": {}
+   },
+   "got": {
+    "name": "report_fraud",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 102.1116659976542
+  },
+  {
+   "i": 123,
+   "user": "Hey there, request a replacement for debit card 1098",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1098"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1098"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 178.25391702353954
+  },
+  {
+   "i": 124,
+   "user": "I wanna transfer 100 from checking to savings.",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 100,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 100,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 191.2529580295086
+  },
+  {
+   "i": 125,
+   "user": "Get checking statement for last year",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_year"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_year"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 171.2752499151975
+  },
+  {
+   "i": 126,
+   "user": "Cancel my card",
+   "want": {
+    "name": "cancel_card",
+    "arguments": {}
+   },
+   "got": {
+    "name": "cancel_card",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 113.71933319605887
+  },
+  {
+   "i": 127,
+   "user": "I need a replacement card please",
+   "want": {
+    "name": "replace_card",
+    "arguments": {}
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 107.99066699109972
+  },
+  {
+   "i": 128,
+   "user": "See ya",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 113.63579193130136
+  },
+  {
+   "i": 129,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 121.83312489651144
+  },
+  {
+   "i": 130,
+   "user": "hello i need to report an unauthorized transaction on credit card 7890",
+   "want": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "7890"
+    }
+   },
+   "got": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "7890"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 199.80804109945893
+  },
+  {
+   "i": 131,
+   "user": "I want to pay a bill to Electric Co for 100 dollars from checking",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {
+     "amount": 100,
+     "from_account": "checking",
+     "payee": "Electric Co"
+    }
+   },
+   "got": {
+    "name": "pay_bill",
+    "arguments": {
+     "amount": 100,
+     "from_account": "checking",
+     "payee": "Electric Co"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 207.3961249552667
+  },
+  {
+   "i": 132,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 122.22404195927083
+  },
+  {
+   "i": 133,
+   "user": "Check my checking balance",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 134.75274993106723
+  },
+  {
+   "i": 134,
+   "user": "I want to register a new beneficiary",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {}
+   },
+   "got": {
+    "name": "activate_beneficiary",
+    "arguments": {}
+   },
+   "fn": false,
+   "exact": false,
+   "lenient": false,
+   "ms": 118.71458287350833
+  },
+  {
+   "i": 135,
+   "user": "Good morning",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 104.79008289985359
+  },
+  {
+   "i": 136,
+   "user": "Request replacement for my credit card ending 3333",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_last_four": "3333",
+     "card_type": "credit"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "3333"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 186.34629203006625
+  },
+  {
+   "i": 137,
+   "user": "yo, add liza at bankco dot io",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "liza@bankco.io"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "liza@bankco.io"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 166.16062493994832
+  },
+  {
+   "i": 138,
+   "user": "Hey there",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 105.78458313830197
+  },
+  {
+   "i": 139,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 141.47579204291105
+  },
+  {
+   "i": 140,
+   "user": "Now transfer 100 dollars from savings to checking",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 100,
+     "from_account": "savings",
+     "to_account": "checking"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 100,
+     "from_account": "savings",
+     "to_account": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 217.24358387291431
+  },
+  {
+   "i": 141,
+   "user": "Bye bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 114.70237490721047
+  },
+  {
+   "i": 142,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 110.97737518139184
+  },
+  {
+   "i": 143,
+   "user": "Good morning",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 109.87433395348489
+  },
+  {
+   "i": 144,
+   "user": "Transfer 100 dollars from savings to checking",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 100,
+     "from_account": "savings",
+     "to_account": "checking"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 100,
+     "from_account": "savings",
+     "to_account": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 218.42449996620417
+  },
+  {
+   "i": 145,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 113.8944998383522
+  },
+  {
+   "i": 146,
+   "user": "Add lucas at bankco dot io",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "lucas@bankco.io"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "lucas@bankco.io"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 177.97462502494454
+  },
+  {
+   "i": 147,
+   "user": "I want to transfer 150 dollars from checking to savings",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 150,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 150,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 212.84762513823807
+  },
+  {
+   "i": 148,
+   "user": "thanks, bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 109.83508313074708
+  },
+  {
+   "i": 149,
+   "user": "Checking account",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "checking"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 137.37191585823894
+  },
+  {
+   "i": 150,
+   "user": "Hello",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 105.31912511214614
+  },
+  {
+   "i": 151,
+   "user": "Order a replacement credit card ending 7119",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "7119"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "7119"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 193.38870886713266
+  },
+  {
+   "i": 152,
+   "user": "The last four digits are 5678",
+   "want": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "debit",
+     "reason": "lost",
+     "card_last_four": "5678"
+    }
+   },
+   "got": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "5678",
+     "reason": "lost"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 226.89158283174038
+  },
+  {
+   "i": 153,
+   "user": "I need help with a loan application",
+   "want": {
+    "name": "speak_to_human",
+    "arguments": {
+     "department": "loans"
+    }
+   },
+   "got": {
+    "name": "speak_to_human",
+    "arguments": {
+     "department": "loans"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 152.48591592535377
+  },
+  {
+   "i": 154,
+   "user": "Good morning",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 107.89683391340077
+  },
+  {
+   "i": 155,
+   "user": "Hi",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 109.52175012789667
+  },
+  {
+   "i": 156,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 107.83087485469878
+  },
+  {
+   "i": 157,
+   "user": "Thanks",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 108.46754186786711
+  },
+  {
+   "i": 158,
+   "user": "Goodbye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 112.94945795089006
+  },
+  {
+   "i": 159,
+   "user": "Hi",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 108.00029197707772
+  },
+  {
+   "i": 160,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 115.86270784027874
+  },
+  {
+   "i": 161,
+   "user": "It was damaged",
+   "want": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1190",
+     "reason": "damaged"
+    }
+   },
+   "got": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1190",
+     "reason": "damaged"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 229.19445810839534
+  },
+  {
+   "i": 162,
+   "user": "Hi good morning",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 108.16358285956085
+  },
+  {
+   "i": 163,
+   "user": "Hey assistant",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 104.01137522421777
+  },
+  {
+   "i": 164,
+   "user": "Nickname Rachel",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "rachel@bankco.io",
+     "nickname": "Rachel"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "rachel@bankco.io",
+     "nickname": "Rachel"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 196.89133414067328
+  },
+  {
+   "i": 165,
+   "user": "Great, I am done. Goodbye.",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 118.78683301620185
+  },
+  {
+   "i": 166,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 106.06937506236136
+  },
+  {
+   "i": 167,
+   "user": "Can you move 1000.50 from my checking account into savings?",
+   "want": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 1000.5,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "got": {
+    "name": "transfer_money",
+    "arguments": {
+     "amount": 1000.5,
+     "from_account": "checking",
+     "to_account": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 222.60170802474022
+  },
+  {
+   "i": 168,
+   "user": "Hi",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 107.70679195411503
+  },
+  {
+   "i": 169,
+   "user": "I want to pay a bill",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {}
+   },
+   "got": {
+    "name": "pay_bill",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 104.49183289892972
+  },
+  {
+   "i": 170,
+   "user": "Speak to human in fraud department",
+   "want": {
+    "name": "speak_to_human",
+    "arguments": {
+     "department": "fraud"
+    }
+   },
+   "got": {
+    "name": "speak_to_human",
+    "arguments": {
+     "department": "fraud"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 146.97216707281768
+  },
+  {
+   "i": 171,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 111.0415831208229
+  },
+  {
+   "i": 172,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 107.63141699135303
+  },
+  {
+   "i": 173,
+   "user": "Thanks so much",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 109.011041931808
+  },
+  {
+   "i": 174,
+   "user": "Good morning bank",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 110.12891680002213
+  },
+  {
+   "i": 175,
+   "user": "Reset my credit card pin, last 4 digits are 5050",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "5050"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "5050"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 200.89558302424848
+  },
+  {
+   "i": 176,
+   "user": "Send me my credit statement",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "credit"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "credit"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 136.21362508274615
+  },
+  {
+   "i": 177,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 118.30095900222659
+  },
+  {
+   "i": 178,
+   "user": "Um, hi",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 112.56495909765363
+  },
+  {
+   "i": 179,
+   "user": "Could you also send me my checking account statement covering last month",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 180.5393749382347
+  },
+  {
+   "i": 180,
+   "user": "The transaction amount is 210 dollars",
+   "want": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1357",
+     "transaction_amount": 210
+    }
+   },
+   "got": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1357",
+     "transaction_amount": 210
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 242.59562487713993
+  },
+  {
+   "i": 181,
+   "user": "45 dollars",
+   "want": {
+    "name": "pay_bill",
+    "arguments": {
+     "amount": 45,
+     "payee": "City Waste Management"
+    }
+   },
+   "got": {
+    "name": "pay_bill",
+    "arguments": {
+     "payee": "City Waste Management",
+     "amount": 45
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 171.18120891973376
+  },
+  {
+   "i": 182,
+   "user": "Digits 7788",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "7788"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "7788"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 200.28620795346797
+  },
+  {
+   "i": 183,
+   "user": "Hey there",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 113.05245803669095
+  },
+  {
+   "i": 184,
+   "user": "Thanks so much",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 111.12204100936651
+  },
+  {
+   "i": 185,
+   "user": "Bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 116.06841697357595
+  },
+  {
+   "i": 186,
+   "user": "um hi i need a new debit card",
+   "want": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "debit"
+    }
+   },
+   "got": {
+    "name": "replace_card",
+    "arguments": {
+     "card_type": "debit"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 141.67566690593958
+  },
+  {
+   "i": 187,
+   "user": "Their email address is chris@bankco.io",
+   "want": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "chris@bankco.io"
+    }
+   },
+   "got": {
+    "name": "add_beneficiary",
+    "arguments": {
+     "email": "chris@bankco.io"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 168.86850004084408
+  },
+  {
+   "i": 188,
+   "user": "cya",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 119.80270780622959
+  },
+  {
+   "i": 189,
+   "user": "It was for 3.50",
+   "want": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1357",
+     "transaction_amount": 3.5
+    }
+   },
+   "got": {
+    "name": "report_fraud",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "1357",
+     "transaction_amount": 3.5
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 257.90349999442697
+  },
+  {
+   "i": 190,
+   "user": "Bye bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 117.95450001955032
+  },
+  {
+   "i": 191,
+   "user": "Oh and reset my debit card pin, 9012",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "9012"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "debit",
+     "card_last_four": "9012"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 207.08033302798867
+  },
+  {
+   "i": 192,
+   "user": "Hey there",
+   "want": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "got": {
+    "name": "greeting",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 109.38462498597801
+  },
+  {
+   "i": 193,
+   "user": "For savings",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 170.67833384498954
+  },
+  {
+   "i": 194,
+   "user": "It's for my credit card ending in 3341",
+   "want": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "3341"
+    }
+   },
+   "got": {
+    "name": "reset_pin",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "3341"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 224.54937500879169
+  },
+  {
+   "i": 195,
+   "user": "Thanks",
+   "want": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "got": {
+    "name": "thank_you",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 154.78295809589326
+  },
+  {
+   "i": 196,
+   "user": "Last four are 2049 and the reason is damaged",
+   "want": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "2049",
+     "reason": "damaged"
+    }
+   },
+   "got": {
+    "name": "cancel_card",
+    "arguments": {
+     "card_type": "credit",
+     "card_last_four": "2049",
+     "reason": "damaged"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 240.5572917778045
+  },
+  {
+   "i": 197,
+   "user": "Actually let's get my checking statement for last month",
+   "want": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "got": {
+    "name": "get_statement",
+    "arguments": {
+     "account_type": "checking",
+     "period": "last_month"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 178.50854201242328
+  },
+  {
+   "i": 198,
+   "user": "Check savings",
+   "want": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "got": {
+    "name": "check_balance",
+    "arguments": {
+     "account_type": "savings"
+    }
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 145.54725005291402
+  },
+  {
+   "i": 199,
+   "user": "That is all, bye",
+   "want": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "got": {
+    "name": "goodbye",
+    "arguments": {}
+   },
+   "fn": true,
+   "exact": true,
+   "lenient": true,
+   "ms": 113.00941603258252
+  }
+ ]
+}

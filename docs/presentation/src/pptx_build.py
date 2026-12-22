@@ -1,5 +1,6 @@
 """pptx.json -> ../Presentation.pptx: editable text and shapes, click animations, script in the speaker notes."""
 import copy,json,re,runpy
+from pptx.oxml import parse_xml
 from pathlib import Path
 from lxml import etree
 from pptx import Presentation
@@ -15,6 +16,11 @@ for name,part,when,dur,_,_,slides,_ in runpy.run_path(str(H/'script.py'))['P']:
     for i,t in slides: notes[i]=f'{name}\n\n'+re.sub(r'\s*\[click\]\s*','\n\n[click] ',t)
 E=lambda v:Emu(int(v*U)); P=Presentation(); P.slide_width,P.slide_height=E(1920),E(1080)
 rgb=lambda c:RGBColor(*map(int,c[:3]))
+def cell_lines(z):
+    pr=z._tc.get_or_add_tcPr()
+    for n,(tag,on) in enumerate((('lnL',0),('lnR',0),('lnT',0),('lnB',1))):
+        fill='<a:solidFill><a:srgbClr val="2B3A5C"/></a:solidFill>' if on else '<a:noFill/>'
+        pr.insert(n,parse_xml(f'<a:{tag} xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" w="12700">{fill}</a:{tag}>'))
 def alpha(fill,a):
     if a<1: etree.SubElement(fill._xPr.find(qn('a:solidFill'))[0],qn('a:alpha')).set('val',str(int(a*100000)))
 def put(tf,runs,lh=None,al=None):
@@ -44,7 +50,7 @@ for d in json.loads((H/'pptx.json').read_text()):
             q=s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,E(x),E(y),E(w),E(h)); q.adjustments[0]=min(.5,it['rad']/min(w,h)); q.shadow.inherit=False
             if it['bg'][3]: q.fill.solid(); q.fill.fore_color.rgb=rgb(it['bg']); alpha(q.fill,it['bg'][3])
             else: q.fill.background()
-            if it['bw']: q.line.color.rgb=rgb(it['bc']); q.line.width=Pt(it['bw']/2); q.line.dash_style=MSO_LINE.DASH if it['dash'] else None
+            if it['bw'] and it['bc'][3]>0: q.line.color.rgb=rgb(it['bc']); q.line.width=Pt(it['bw']/2); q.line.dash_style=MSO_LINE.DASH if it['dash'] else None
             else: q.line.fill.background()
         elif it['t']=='line': q=s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,E(x),E(y),E(x+w),E(y)); q.line.color.rgb=rgb(it['bc']); q.line.width=Pt(it['bw']/2)
         elif it['t']=='table':
@@ -54,6 +60,7 @@ for d in json.loads((H/'pptx.json').read_text()):
                 t.rows[i].height=E(r['h'])
                 for j,c in enumerate(r['c']):
                     z=t.cell(i,j); z.fill.solid(); z.fill.fore_color.rgb=RGBColor(0x0B,0x11,0x1D); z.vertical_anchor=MSO_ANCHOR.MIDDLE; z.margin_left=E(34); put(z.text_frame,[dict(x=c['x'],f='Arial',size=c['size'],bold=c['bold'],col=c['col'])])
+                    cell_lines(z)
         else:
             big=next(r for r in it['runs'] if r.get('x')); istitle=not used and big['f']=='Georgia' and big['size']>=60 and it['st']<0
             slack=0 if it['al']=='center' else 14; box=(E(x),E(y-(it['lh']-0)*0),E(w+slack),E(h))
