@@ -223,6 +223,10 @@ __marimo__/
 
 # Project-specific
 models/
+# except the trained adapter the app runs on
+!bankco-slm-finetune/models/
+bankco-slm-finetune/models/*
+!bankco-slm-finetune/models/smollm2-135m-lora/
 archive/
 .run/
 .DS_Store

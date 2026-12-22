@@ -41,13 +41,13 @@ class Qwen3ASR:
         return results[0].text
 
 
-class WhisperTinyASR:
-    """Small CPU ASR option for latency experiments."""
+class WhisperASR:
+    """faster-whisper on the CPU. Works on Windows, Linux and macOS."""
 
-    def __init__(self):
+    def __init__(self, model_name: str = "base.en"):
         from faster_whisper import WhisperModel
 
-        self.model = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+        self.model = WhisperModel(model_name, device="cpu", compute_type="int8")
 
     def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
         segments, _ = self.model.transcribe(

@@ -1,0 +1,25 @@
+# Everything the app needs on Windows, Linux and macOS. Python 3.11 or 3.12.
+# Install with:  python install.py   (see docs/SETUP.md)
+-r backend/requirements.txt
+
+# Voice server and orchestrator
+numpy
+openai==2.50.0
+soundfile==0.14.0
+
+# Small language model: serving, training, merging
+accelerate
+peft==0.20.0
+torch==2.13.0
+transformers==5.14.1
+
+# Speech output
+kokoro==0.9.4
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+
+# Speech recognition: Whisper everywhere, Qwen3-ASR on Apple Silicon
+faster-whisper==1.2.1
+mlx-audio==0.4.7 ; sys_platform == "darwin" and platform_machine == "arm64"
+
+# Faster model serving on Apple Silicon
+mlx-lm==0.31.3 ; sys_platform == "darwin" and platform_machine == "arm64"

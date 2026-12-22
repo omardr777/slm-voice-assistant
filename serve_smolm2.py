@@ -14,8 +14,8 @@ from peft import PeftModel
 
 app = FastAPI(title="SmolLM2-BankCo-Server")
 
-MODEL_NAME = "HuggingFaceTB/SmolLM2-135M-Instruct"
-ADAPTER_PATH = "bankco-slm-finetune/models/smollm2-135m-lora"
+MODEL_NAME = os.getenv("BANKCO_SLM_BASE", "HuggingFaceTB/SmolLM2-135M-Instruct")
+ADAPTER_PATH = os.getenv("BANKCO_SLM_ADAPTER", "bankco-slm-finetune/models/smollm2-135m-lora")
 MODEL_DEVICE = os.getenv("BANKCO_SLM_DEVICE", "cpu")
 QUANTIZE = os.getenv("BANKCO_SLM_QUANTIZE", "none")
 MAX_NEW_TOKENS = int(os.getenv("BANKCO_SLM_MAX_NEW_TOKENS", "64"))
@@ -23,7 +23,7 @@ MODEL_DTYPE = torch.float16 if MODEL_DEVICE == "mps" else torch.float32
 
 # ── Load once at startup ──
 print(f"Loading {MODEL_NAME}...")
-base = AutoModelForCausalLM.from_pretrained(MODEL_NAME, torch_dtype=MODEL_DTYPE)
+base = AutoModelForCausalLM.from_pretrained(MODEL_NAME, dtype=MODEL_DTYPE)
 model = PeftModel.from_pretrained(base, ADAPTER_PATH)
 if QUANTIZE == "int8":
     model = torch.ao.quantization.quantize_dynamic(
@@ -33,7 +33,7 @@ if MODEL_DEVICE != "cpu":
     model.to(MODEL_DEVICE)
 tokenizer = AutoTokenizer.from_pretrained(ADAPTER_PATH)
 model.eval()
-print(f"✓ Model loaded (device={MODEL_DEVICE}, quantize={QUANTIZE}, max_tokens={MAX_NEW_TOKENS})")
+print(f"Model loaded (device={MODEL_DEVICE}, quantize={QUANTIZE}, max_tokens={MAX_NEW_TOKENS})")
 
 
 class ChatMessage(BaseModel):

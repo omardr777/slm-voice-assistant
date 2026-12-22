@@ -1,0 +1,33 @@
+name: Smoke test
+# Installs the project from scratch, runs the whole app and speaks one request through it,
+# then scores the model and does a five-step training run. Start it from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/**]
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: choco install ffmpeg --no-progress -y
+      - run: python install.py
+      - run: python run.py --smoke-test
+      - name: Score the model
+        run: .venv\Scripts\python bankco-slm-finetune\scripts\eval_slm.py --limit 40
+      - name: Short training run
+        run: .venv\Scripts\python bankco-slm-finetune\scripts\train_smollm.py --out bankco-slm-finetune\models\ci --limit 16 --max-steps 3 --batch-size 2
+      - name: Website builds
+        run: npm run build
+        working-directory: frontend
+      - name: Logs
+        if: failure()
+        run: Get-ChildItem .run -Filter *.log | ForEach-Object { "== $($_.Name)"; Get-Content $_ -Tail 60 }

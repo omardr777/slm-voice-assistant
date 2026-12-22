@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { TOKEN_STORAGE_KEY } from "../api/client";
 
-const API_URL = "http://127.0.0.1:8766";
+const API_URL = import.meta.env.VITE_VOICE_API_URL ?? "http://127.0.0.1:8766";
 const REQUEST_TIMEOUT_MS = 100_000;
 const RECORDING_TYPES = [
   "audio/webm;codecs=opus",

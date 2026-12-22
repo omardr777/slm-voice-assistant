@@ -4,13 +4,13 @@ Usage:
     python serve_smolm2_mlx.py --port 8002
 """
 
-import argparse, json, re
+import argparse, json, os, re
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-MODEL_PATH = "models/smollm2-135m-bankco-mlx-fp16"
+MODEL_PATH = os.getenv("BANKCO_SLM_MLX_MODEL", "models/smollm2-135m-bankco-mlx-fp16")
 
 app = FastAPI()
 
@@ -19,7 +19,7 @@ from mlx_lm.sample_utils import make_sampler
 
 print(f"Loading MLX model from {MODEL_PATH}...")
 model, tokenizer = load(MODEL_PATH)
-print("✓ MLX model loaded")
+print("MLX model loaded")
 
 
 class ChatMessage(BaseModel):

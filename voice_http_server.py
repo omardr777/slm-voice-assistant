@@ -7,7 +7,7 @@ from fastapi import FastAPI, File, Header, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from voice.asr import MLXQwenASR, Qwen3ASR, WhisperTinyASR
+from voice.asr import MLXQwenASR, Qwen3ASR, WhisperASR
 from voice.tts import KokoroTTS, MacSayTTS, Qwen3TTS
 from voice.orchestrator import SLMClient, BankingAPIClient, TextOrchestrator
 
@@ -70,13 +70,14 @@ def startup():
     device = args.device
     if device == "auto":
         import torch
-        device = "mps" if torch.backends.mps.is_available() else "cpu"
+        device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     if args.asr_backend == "qwen-mlx":
         print(f"Connecting to MLX Qwen ASR at {args.mlx_asr_url}...")
         asr_model = MLXQwenASR(args.mlx_asr_url)
-    elif args.asr_backend == "whisper-tiny":
-        print("Loading Whisper Tiny ASR on CPU...")
-        asr_model = WhisperTinyASR()
+    elif args.asr_backend in {"whisper", "whisper-tiny"}:
+        name = "tiny.en" if args.asr_backend == "whisper-tiny" else args.whisper_model
+        print(f"Loading Whisper {name} on CPU...")
+        asr_model = WhisperASR(name)
     else:
         print(f"Loading Qwen ASR on {device}...")
         asr_model = Qwen3ASR(device=device)
@@ -95,7 +96,7 @@ def startup():
     print("Warming up ASR/TTS...")
     asr_model.transcribe(np.zeros(1600, dtype=np.float32), 16000)
     tts_model.synthesize("Ready.")
-    print("✓ Ready")
+    print("Ready")
 
 
 def _run_pipeline(
@@ -266,8 +267,9 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8766)
     parser.add_argument("--slm-port", type=int, default=8002)
     parser.add_argument("--backend-port", type=int, default=8001)
-    parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "mps"])
-    parser.add_argument("--asr-backend", type=str, default="qwen", choices=["qwen", "qwen-mlx", "whisper-tiny"])
+    parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "mps", "cuda"])
+    parser.add_argument("--asr-backend", type=str, default="qwen", choices=["qwen", "qwen-mlx", "whisper", "whisper-tiny"])
+    parser.add_argument("--whisper-model", type=str, default="base.en")
     parser.add_argument("--mlx-asr-url", type=str, default="http://127.0.0.1:8007")
     parser.add_argument("--tts-backend", type=str, default="kokoro", choices=["kokoro", "mac-say", "qwen"])
     parser.add_argument("--kokoro-voice", type=str, default="af_heart")
