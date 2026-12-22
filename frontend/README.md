@@ -1,32 +1,15 @@
-# React + TypeScript + Vite
+# Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19, TypeScript, Vite and Tailwind. Pages: login, overview, accounts, cards, transactions, plus the voice button on every page
+(`src/components/VoiceAssistant.tsx`).
 
-Currently, two official plugins are available:
+`python run.py` from the repo root starts it with everything it needs. On its own: `npm ci`, `npm run dev`.
+Check your changes with `npm run build` (includes type-checking) and `npm run lint`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Variable | Default |
+|---|---|
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8001` (bank API) |
+| `VITE_VOICE_API_URL` | `http://127.0.0.1:8766` (voice server) |
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The bank API only accepts requests from port 5173. After a voice action the assistant fires a `bankco:data-changed` event and the pages reload their data.
+How it fits together: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).

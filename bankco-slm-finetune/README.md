@@ -1,11 +1,7 @@
-# BankCo SLM Fine-tuning
+# Data generation reference
 
-Training data for a small function-calling model that replicates the intent
-routing done by `voice/orchestrator.py` in the main BankCo project — but
-built against the **real backend** (`backend/app/`) we built
-there, not the original demo's fixed 14-function schema. Kept as a separate
-project since the fine-tuning workflow (Unsloth, GPU training) is independent
-of the running voice-assistant app.
+Start with [docs/TRAINING.md](../docs/TRAINING.md): it covers the data, training and scoring of the model the app uses.
+This page is the detailed reference for the data generation tools and the earlier FunctionGemma experiments.
 
 ## Layout
 
@@ -14,7 +10,15 @@ data/
   job_description.json   # task description + 16 function/tool schemas (source of truth)
   train.jsonl             # 42 full multi-turn conversations
   test.jsonl               # 16 full multi-turn conversations
+  train_synthetic.jsonl    # 2,587 generated conversations: what the app's model was trained on
+  test_synthetic.jsonl     # 353 generated conversations: the test set
+models/
+  smollm2-135m-lora/       # the trained adapter the app uses
 scripts/
+  train_smollm.py           # train SmolLM2 on any computer (Windows, Linux, macOS)
+  eval_slm.py               # score a model
+  build_mlx_model.py        # merge the adapter and convert it for Apple Silicon
+  modal_train_smollm.py     # train SmolLM2 on a rented cloud GPU
   generate_dataset.py       # generates train/test.jsonl from job_description.json
   expand_dataset.py           # synthetic expansion: generate -> validate -> dedupe -> merge
   build_viewer.py               # builds viewer.html to browse the dataset locally
@@ -78,7 +82,7 @@ duplicated.
 ## Synthetic expansion
 
 `scripts/expand_dataset.py` expands the 42 train / 16 test hand-written seeds
-by ~10-15x via GPT (`gpt-4o-mini` for generation, `gpt-4o` to judge), runs
+by ~10-15x with a cheap model that writes and a stronger one that judges (defaults in `scripts/llm_provider.py`), runs
 entirely on this machine (no CUDA needed — it's just API calls, not local
 inference). Runs synchronously with concurrency (not the Batch API — at this
 volume, Batch API's up-to-24h turnaround costs more in time than its ~50%
@@ -199,7 +203,7 @@ progress counter) is available from a batch's "Review" button or a global
 "Review rejected queue" button. Rows without a `batch_id` (seed, manual, or
 data generated before this existed) render as before, ungrouped.
 
-## Training (on the CUDA machine)
+## FunctionGemma training (earlier experiment, not used by the app)
 
 `scripts/train.py` mirrors Unsloth's official
 `FunctionGemma_(270M)-Mobile-Actions.ipynb` notebook: `FastLanguageModel` +
@@ -226,22 +230,3 @@ Useful flags:
 
 Output: a LoRA adapter (and optional GGUF) under `bankco-functiongemma-lora/`
 (gitignored-worthy — not committed).
-
-## Status
-
-- [x] Function schema defined (`data/job_description.json`)
-- [x] Seed training data generated (`data/train.jsonl`, `data/test.jsonl`)
-- [x] Synthetic expansion pipeline written (`scripts/expand_dataset.py`)
-- [x] Dataset viewer built, static (`scripts/build_viewer.py`) and interactive with on-demand generation (`scripts/server.py`)
-- [x] Training script written (`scripts/train.py`)
-- [ ] Actually run the expansion (needs `OPENAI_API_KEY`, costs real money)
-- [ ] Run training on the CUDA machine against the expanded data
-- [ ] Evaluate the fine-tuned model on `data/test_full.jsonl`
-- [ ] Wire the resulting GGUF into `voice/orchestrator.py` as an alternative to the current banking SLM
-
-### SmolLM2 Modal training
-
-`scripts/modal_train_smollm.py` defaults to the 1,500-step SmolLM2-135M run described
-in the handoff and accepts `--model-name HuggingFaceTB/SmolLM2-360M-Instruct` for
-the 360M variant. Add `--save-gguf` to export a merged `Q8_0` artifact to the
-Modal `bankco-models` volume.

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Explainer scene</title>
+<style>
+@font-face{font-family:RHD;src:url(red-hat-display.woff2);font-weight:400 900}
+@font-face{font-family:RHM;src:url(red-hat-mono.woff2);font-weight:400 700}
+body{margin:0;background:#888}canvas{display:block;max-width:100vw}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="build/timeline.js"></script>
+<script>
+// The picture is a pure function of time: draw(T) paints the frame for second T.
+// W('line','word') returns the moment a word is spoken (see voice.py).
+const x=document.getElementById('c').getContext('2d'),TL=window.TIMELINE,SG=TL.segs;
+const INK='#12181f',DIM='#5a6673',LINE='#d3dae1',SOFT='#f1f4f7',SYS='#59636f',USER='#1557d6',CALL='#c73a00',AUD='#00767a',BAD='#b3122f',WH='#ffffff',USERT='#e3ecfd',CALLT='#fdeae1',SYST='#e9edf1';
+let T=0;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,p)=>a+(b-a)*p,TAU=Math.PI*2;
+const out=p=>1-(1-p)**4,io=p=>p<.5?8*p**4:1-(-2*p+2)**4/2,inn=p=>p**3,lin=p=>p;
+const back=p=>p<=0?0:p>=1?1:1+2.2*(p-1)**3+1.2*(p-1)**2;
+const P=(at,d=.7,e=io)=>e(cl((T-at)/d));
+const pop=(at,d=.55)=>P(at,d,back);
+const W=(id,w,n=0)=>{const m=SG[id].w.filter(k=>k[0].toLowerCase().startsWith(w.toLowerCase()));if(!m[n])throw Error('no word '+id+'/'+w);return m[n][1]};
+const B=id=>SG[id].s,E=id=>SG[id].e;
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),col=(a,b,p)=>{const A=hex(a),C=hex(b);return`rgb(${A.map((v,i)=>Math.round(mix(v,C[i],cl(p)))).join()})`};
+const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const G=(X,Y,s,a,f,r=0)=>{if(a<=.003||s<=.003)return;x.save();x.translate(X,Y);if(r)x.rotate(r);x.scale(s,s);x.globalAlpha*=cl(a);f();x.restore()};
+const rr=(X,Y,w,h,r,fill,stroke,lw=4,dash)=>{if(w<=0||h<=0)return;x.beginPath();x.roundRect(X,Y,w,h,Array.isArray(r)?r.map(v=>Math.min(v,w/2,h/2)):Math.min(r,w/2,h/2));if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.setLineDash(dash||[]);x.stroke();x.setLineDash([])}};
+const font=(s,w=600,m)=>x.font=`${w} ${s}px ${m?'RHM':'RHD'}`;
+const tx=(s,X,Y,z,c=INK,w=600,al='center',m)=>{font(z,w,m);x.textAlign=al;x.textBaseline='middle';x.fillStyle=c;x.fillText(s,X,Y+z*.04)};
+const tw=(s,z,w=600,m)=>{font(z,w,m);return x.measureText(s).width};
+const line=(pts,c,w,p=1,dash)=>{let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);x.save();x.beginPath();x.moveTo(...pts[0]);let r=L*p;for(let i=1;i<pts.length&&r>0;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]),q=Math.min(1,r/d);x.lineTo(mix(pts[i-1][0],pts[i][0],q),mix(pts[i-1][1],pts[i][1],q));r-=d}x.strokeStyle=c;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';x.setLineDash(dash||[]);if(p>0)x.stroke();x.restore()};
+/* ---- objects, all drawn around their own centre ---- */
+const bubW=(s,z)=>tw(s,z,600)+z*1.5,bubH=z=>z*1.95;
+const bub=(s,z=44,c=USER,fc=WH,side=0)=>{const w=bubW(s,z),h=bubH(z),r=z*.8,q=z*.16;rr(-w/2,-h/2,w,h,side?[r,r,q,r]:[r,r,r,q],c,c===WH?LINE:null,3);tx(s,0,0,z,fc)};
+const chipW=(n,v,z)=>tw(n,z,700,1)+z*1.3+v.reduce((a,k)=>a+tw(k,z*.9,700,1)+z*1.15,0);
+const chip=(n,v=[],z=40,o={})=>{const w=chipW(n,v,z),h=z*1.95;rr(-w/2,-h/2,w,h,z*.42,o.c||CALL);let X=-w/2+z*.65;tx(n,X,0,z,WH,700,'left',1);X+=tw(n,z,700,1)+z*.4;v.forEach((k,i)=>{const b=tw(k,z*.9,700,1)+z*.75,on=o.on?o.on[i]:1;rr(X,-z*.66,b,z*1.32,z*.2,on>=1?WH:null,on<1?'#ffffffaa':null,3,[9,8]);if(on<1&&on>0)rr(X,-z*.66,b,z*1.32,z*.2,`rgba(255,255,255,${on})`);if(on>0){x.save();x.globalAlpha*=cl(on);tx(k,X+b/2,0,z*.9,CALL,700,'center',1);x.restore()}X+=b+z*.4});};
+// the form: header plus slots. vals[i]={v,p} p = how filled
+const formGeo=(n,w=740)=>({w,h:150+n*118});
+const form=(name,slots,vals,w=740,head=1)=>{const n=slots.length,h=150+n*118;rr(-w/2,-h/2,w,h,34,CALL);x.save();x.globalAlpha*=head;tx(name,-w/2+44,-h/2+74,56,WH,700,'left',1);x.restore();if(head<1){x.save();x.globalAlpha*=(1-head)*.8;rr(-w/2+36,-h/2+30,w-72,86,16,null,WH,4,[14,12]);tx('which function?',-w/2+66,-h/2+73,34,WH,600,'left');x.restore()}slots.forEach((s,i)=>{const Y=-h/2+136+i*118,q=vals[i]?vals[i].p:0,pu=vals[i]&&vals[i].pulse||0;rr(-w/2+36,Y,w-72,98,16,q>0?`rgba(255,255,255,${q})`:pu?`rgba(255,255,255,${pu*.28})`:null,`rgba(255,255,255,${.75})`,4,q>.5?null:[14,12]);tx(s,-w/2+66,Y+49,34,q>.5?CALL:WH,600,'left',1);if(q>0&&vals[i].show!==0){x.save();x.globalAlpha*=cl(q*2-1);tx(vals[i].v,w/2-66,Y+49,46,CALL,700,'right',1);x.restore()}if(vals[i]&&vals[i].x)G(w/2-84,Y+49,vals[i].x,1,()=>mark(0,28))})};
+const mark=(ok,r=30)=>{x.beginPath();x.arc(0,0,r,0,TAU);x.fillStyle=ok?AUD:BAD;x.fill();const k=r/30;ok?line([[-13*k,1*k],[-4*k,11*k],[14*k,-10*k]],WH,7*k):(line([[-10*k,-10*k],[10*k,10*k]],WH,7*k),line([[10*k,-10*k],[-10*k,10*k]],WH,7*k))};
+const card=(n,off,st)=>{const w=520,h=328;rr(-w/2,-h/2,w,h,28,col(INK,'#808a95',off));rr(-w/2+42,-h/2+112,74,56,11,'#d9b65c');line([[-w/2+42,-h/2+140],[-w/2+116,-h/2+140]],'#a8883a',3);tx('BankCo debit',-w/2+42,-h/2+58,36,WH,800,'left');tx('••••  '+n,-w/2+42,h/2-54,40,WH,600,'left',1);if(st>0)G(0,6,mix(2.3,1,st),st,()=>{rr(-190,-52,380,104,16,BAD,WH,6);tx('Cancelled',0,0,58,WH,800)},-.13)};
+const N0=(n)=>Math.round(n).toLocaleString('en');
+// a line of speech as bars. Real loudness of the recording; bars rise as they are spoken.
+const speech=(id,sp,H,o={})=>{const s=SG[id],n=s.env.length,k=o.every||1,m=Math.ceil(n/k),w=m*sp,c=o.c||AUD;for(let i=0;i<m;i++){let e=0;for(let j=0;j<k;j++)e=Math.max(e,s.env[Math.min(n-1,i*k+j)]);const at=s.s+i*k/50,q=o.full?1:P(at-.05,.28,back),X=-w/2+(i+.5)*sp,now=o.full?0:Math.exp(-(((T-at)/.12)**2));const h=mix(sp*.55,Math.max(sp*.6,e*H*(1+now*.15)*(1+.05*Math.sin(T*9+i*1.7))),q);rr(X-sp*.31,-h/2,sp*.62,h,sp,q<.02?col(WH,c,.28):c)}};
+const arrow=(X1,X2,Y,p,c=INK,w=9)=>{if(p<=0)return;const e=mix(X1,X2,p);line([[X1,Y],[e,Y]],c,w);line([[e-24,Y-22],[e,Y],[e-24,Y+22]],c,w)};
+const rect=(a,b,p)=>a.map((v,i)=>mix(v,b[i],p));
+const bg=c=>{x.fillStyle=c;x.fillRect(0,0,1920,1080)};
+
+/* ================= 1. Hook ================= */
+function hook(){
+ const c=SG.hook_c,m=c.e+.02,q=P(m,.5,io),end=E('hook2');
+ if(q<1)G(960,540,1,1-inn(q),()=>{x.scale(1-q*.75,1-q*.7);speech('hook_c',14,520)});
+ const cIn=W('hook1','and')+.1,ap=P(cIn,.9),far=P(W('hook2',"let's")-.1,.9),lv=P(end+.1,.8,io);
+ const bx=mix(mix(960,455,ap),300,far),z=mix(mix(104,86,ap),56,far),by=540;
+ // line and stops
+ const X1=mix(856,560,far),X2=mix(1180,1390,far),lf=1-P(end-.05,.3),lp=P(W('hook2','how'),.8)*lf;
+ if(lp>0){line([[X1,540],[mix(X1,X2,lp),540]],LINE,10,1,[2,26]);
+  const qm=pop(W('hook2','computer'))*(1-P(W('hook2',"let's")-.2,.35));G(1016,540,qm,1,()=>{x.beginPath();x.arc(0,0,92,0,TAU);x.fillStyle=WH;x.fill();tx('?',0,0,200,INK,900)});
+  [['Data','training'],['Training','data'],['Live','live']].forEach((s,i)=>{const at=W('hook2',s[1])-(i==1?-.15:.05),X=700+i*275,o=pop(at)*lf;G(X,540,o,1,()=>{x.beginPath();x.arc(0,0,30,0,TAU);x.fillStyle=INK;x.fill()});G(X,440-20*(1-o),1,cl(o),()=>tx(s[0],0,0,60,INK,800))})}
+ // card
+ const cp=P(cIn,.95,out),st=P(W('hook1','cancelled')+.12,.28,inn),hit=T>W('hook1','cancelled')+.4?Math.exp(-(T-W('hook1','cancelled')-.4)*7)*Math.sin((T-W('hook1','cancelled'))*48)*9:0;
+ const cs=mix(1.12,.72,far);G(mix(mix(2400,1500,cp),1620,far)+hit+lv*700,540,cs,1,()=>card('7410',P(W('hook1','cancelled')+.36,.35),st),mix(.5,-.05,cp)+mix(0,.05,far));
+ // bubble rides into the chat
+ const z2=mix(z,44,lv),w2=bubW('Cancel my card',44),tx0=420+w2/2;
+ G(mix(bx,tx0,lv),mix(by,170,lv),pop(m+.25,.6),1,()=>bub('Cancel my card',z2));
+}
+/* ================= 2. Chat → list ================= */
+const CH=[['u','Cancel my card'],['b','Could you provide credit or debit, and the last 4 digits?',[]],['u','Debit card'],['b','Could you provide the last 4 digits?',['debit']],['u','Ending in 4422'],['b','Done. Your debit card has been cancelled.',['debit','4422']]];
+const rowY=i=>262+i*118,ROW=[330,1260,98];
+function listRow(role,c,ct,text,a=1){const w=ROW[1],h=ROW[2];rr(-w/2,-h/2,w,h,16,ct);rr(-w/2,-h/2,236,h,[16,0,0,16],c);tx(role,-w/2+118,0,34,WH,700,'center',1);tx(text,-w/2+272,0,36,INK,500,'left',1)}
+const rowText=m=>m[0]==='u'?m[1]:'cancel_card('+m[2].map(v=>`"${v}"`).join(', ')+')';
+function chat(){
+ const t0=E('hook2')+.9,shows=[0,W('chat1','conversation')+.35,W('chat1','customer'),W('chat1','assistant')-.1,W('chat1','answers')-.1,W('chat1','answers')+.25];
+ const fl=W('chat2','action')-.1,za=W('chat2','name')-.35,zb=B('chat3')-.15,z=P(za,.9)-P(zb,.9);
+ const stack=W('chat3','stack'),sysA=W('chat3','instruction')-.15,zo=P(W('chat3','every')-.1,1.3),zi=P(E('chat3')-.05,.8);
+ const cw=chipW('cancel_card',['debit','4422'],40),cX=1500-cw/2,cY=870,k=mix(1,2.15,z);
+ x.save();x.translate(960,540);const K=k*mix(1,.2,zo-zi);x.scale(K,K);x.translate(-mix(960,cX,z),-mix(540,cY,z));
+ // neighbours: every example has the same shape
+ if(zo>0&&zi<1){for(let r=-3;r<=3;r++)for(let c=-3;c<=3;c++){if(!r&&!c)continue;const a=cl(zo*2.2-Math.hypot(r,c)*.22)*(1-zi);if(a<=0)continue;G(960+c*1560,540+r*1080,1,a,()=>{const n=2+Math.floor(rnd(r*9+c+40)*2);for(let i=0;i<=n*2;i++){const R=i===0?0:i%2?1:2,cc=[SYS,USER,CALL][R],ct=[SYST,USERT,CALLT][R],Y=rowY(i-1)-540;rr(-ROW[1]/2,Y-49,ROW[1],98,16,ct);rr(-ROW[1]/2,Y-49,236,98,[16,0,0,16],cc);rr(-ROW[1]/2+272,Y-12,200+rnd(r*31+c*7+i)*560,24,12,cc+'66')}})}}
+ const hl=r=>{const a=P(W('chat3',r)-.08,.25,out),nx={system:'user',user:'assistant',assistant:'that'}[r];return a-P(W('chat3',nx)-.08,.25,out)},hs=hl('system'),hu=hl('user'),ha=hl('assistant'),any=Math.max(hs,hu,ha);
+ const fade=1-P(B('slot1')-.1,.4);
+ // brackets
+ const br=P(W('chat3','standard')-.1,.6);if(br>0&&fade>0){x.save();x.globalAlpha=fade;const T0=60,Y1=mix(540,T0+30,br),Y2=mix(540,936,br);for(const s of[-1,1]){const X=960+s*700;line([[X-s*44,Y1],[X,Y1],[X,Y2],[X-s*44,Y2]],INK,11)}x.restore()}
+ const sy=P(sysA,.6,back);if(T>sysA)G(960,mix(-120,rowY(-1),sy)-0,1+hs*.05,fade*(1-.72*(any-hs)),()=>listRow('system',SYS,SYST,'You are a voice assistant for a bank.'));
+ CH.forEach((m,i)=>{const s=i?pop(shows[i]):1;if(s<=0||(i===0&&T<t0))return;const u=m[0]==='u',mine=u?hu:ha,a=(1-.72*(any-mine));
+  const zz=u?44:40,f=u?0:P(fl+i*.06,.5,lin),isChip=f>=.5,w=u?bubW(m[1],44):isChip?chipW('cancel_card',m[2],40):bubW(m[1],40),h=zz*1.95,X=u?420+w/2:1500-w/2,Y=170+i*140;
+  const p=P(stack+i*.07,.75);
+  if(p<=0){const dimw=u?0:P(W('chat2',"doesn't"),.5)*(1-f*2);G(X,Y+(1-s)*40,s,(z>0&&i<5?1-.75*z:1)*(1-.55*cl(dimw)),()=>{if(!u)x.scale(Math.max(.02,Math.abs(1-2*io(f))),1);u?bub(m[1],44):isChip?chip('cancel_card',m[2],40):bub(m[1],40,WH,INK,1)});return}
+  const R=rect([X-w/2,Y-h/2,w,h],[ROW[0],rowY(i)-49,ROW[1],98],p),c=u?USER:CALL,ct=u?USERT:CALLT;
+  x.save();x.globalAlpha*=a*fade;const sc=1+mine*.04;x.translate(960,rowY(i));x.scale(sc,sc);x.translate(-960,-rowY(i));
+  if(p>=1)G(960,rowY(i),1,1,()=>listRow(u?'user':'assistant',c,ct,rowText(m)));
+  else{rr(...R,mix(30,16,p),col(c,ct,p));const tg=236*p;x.save();x.beginPath();x.roundRect(...R,mix(30,16,p));x.clip();x.fillStyle=c;x.fillRect(R[0],R[1],tg,R[3]);x.restore();if(p>.6){x.globalAlpha*=(p-.6)/.4;tx(u?'user':'assistant',R[0]+tg/2,R[1]+R[3]/2,34,WH,700,'center',1);tx(rowText(m),R[0]+tg+36,R[1]+R[3]/2,36,INK,500,'left',1)}else if(p<.4){x.globalAlpha*=1-p/.4;tx(u?m[1]:'cancel_card',R[0]+R[2]/2,R[1]+R[3]/2,40,WH,600,'center',!u)}}
+  x.restore()});
+ // labels on the zoomed call
+ const nw=tw('cancel_card',40,700,1),L=cX-cw/2+26,la=P(W('chat2','function')-.1,.45)*(1-P(zb-.1,.3)),lb=P(W('chat2','details')-.1,.45)*(1-P(zb-.1,.3));
+ if(la>0){x.save();x.globalAlpha=la;line([[L,cY-56],[L+nw*la,cY-56]],INK,5);tx('the function',L+nw/2,cY-86,32,INK,700);x.restore()}
+ if(lb>0){const D=L+nw+16,w=cw-nw-58;x.save();x.globalAlpha=lb;line([[D,cY+56],[D+w*lb,cY+56]],INK,5);tx('the details',D+w/2,cY+88,32,INK,700);x.restore()}
+ x.restore();
+}
+/* ================= 3. Input → output ================= */
+const SL=['card_type','card_last_four','reason'],FX=1390,FY=560;
+function slots(){
+ const a=B('slot1')-.05,p=P(a,.9),gone=P(E('slot5')+.15,.75,io);
+ const R=rect([ROW[0],rowY(0)-49,ROW[1],98],[110,236,780,640],p);
+ x.save();x.globalAlpha=1-P(E('slot5')+.1,.4);rr(...R,36,USERT);
+ const li=P(W('slot1','input')-.1,.4);x.save();x.globalAlpha*=li;tx('Input',110,176,60,USER,800,'left');x.restore();x.restore();
+ const lo=P(W('slot1','output')-.1,.4)*(1-P(E('slot5')+.1,.4));x.save();x.globalAlpha=lo;tx('Output',FX-370,176,60,CALL,800,'left');x.restore();
+ const said=[['slot2','cancel','Cancel my card'],['slot3','debit','Debit card'],['slot4','ending','Ending in 4422'],['slot5','stolen','Stolen']];
+ const land=[W('slot3','detail'),W('slot4','now')+.1,W('slot5','and')+.1],V=['debit','4422','stolen'];
+ const vals=V.map((v,i)=>({v,p:P(land[i]+.42,.25,out),show:1,pulse:T<land[0]?Math.max(0,Math.sin(cl((T-W('slot2','none')-i*.12)/.7)*Math.PI)):0}));
+ const H=150+3*118,hp=p;
+ const full=P(land[2]+.45,.5,lin),bump=Math.sin(full*Math.PI)*.05;
+ if(p<1){const Q=rect([ROW[0],rowY(5)-49,ROW[1],98],[FX-370,FY-H/2,740,H],p);rr(...Q,mix(16,34,p),col(CALLT,CALL,p))}
+ else if(gone<1){const g=gone;x.save();x.translate(mix(FX,1240,g),mix(FY,540,g));const s=mix(1,.04,g)*(1+bump);x.scale(s,s);form('cancel_card',SL,vals,740,P(W('slot2','action')-.15,.35));x.restore()}
+ const ar=P(W('slot1','output'),.6)*(1-P(E('slot5')+.1,.3));arrow(914,998,FY,ar*.999,INK,9);
+ x.save();x.globalAlpha=1-P(E('slot5')+.1,.4);
+ let cur=-1;said.forEach((s,i)=>{if(T>=W(s[0],s[1])-.08)cur=i});
+ said.forEach((s,i)=>{const at=W(s[0],s[1])-.08;if(T<at)return;const nx=i<3?P(W(said[i+1][0],said[i+1][1])-.08,.45):0,z=mix(66,46,nx),w=bubW(s[2],z);G(160+w/2,330+i*150,pop(at),1-.45*nx,()=>bub(s[2],z))});
+ x.restore();
+ // the detail flies from the sentence into its box
+ V.forEach((v,i)=>{const q=P(land[i],.6,io);if(q<=0||q>=1)return;const Y0=330+(i+1)*150,w0=bubW(said[i+1][2],66),X0=160+[135,w0-120,w0/2][i],X1=FX+370-66-tw(v,46,700,1)/2,Y1=FY-H/2+136+i*118+49;G(mix(X0,X1,q),mix(Y0,Y1,q)-Math.sin(q*Math.PI)*130,1,1,()=>{const z=mix(62,46,q),w=tw(v,z,700,1)+36;rr(-w/2,-z*.72,w,z*1.44,12,WH,CALL,4);tx(v,0,0,z,CALL,700,'center',1)})});
+ if(full>0)G(FX+370,FY-H/2,pop(land[2]+.55)*(1-P(E('slot5')+.1,.25)),1,()=>mark(1,48));
+}
+/* ================= 4. Dots ================= */
+const ND=2587,NB=64,GA=2.39996,FN=['check_balance','get_statement','transfer_money','send_to_beneficiary','add_beneficiary','pay_bill','cancel_card','replace_card','activate_card','reset_pin','report_fraud','speak_to_human','greeting','thank_you','goodbye','intent_unclear'];
+const fnPos=i=>[270+(i%4)*460,210+Math.floor(i/4)*220];
+const MUT=[['Send 50 to Bob'],['Send 50 to Rachel','names'],['Send 50 to Alex','names',.35],['Send 15 to Alex','amounts'],['Send 1,000 to Alex','amounts',.32],['Alex needs 1,000 from me','ways'],['Could you pay Alex 1,000?','ways',.45]];
+function dots(){
+ const g0=E('slot5')+.85,sp=W('data1','forty'),mu=W('data2','wrote'),sc0=W('data3','checker'),sc1=W('data3','ones')+.2,mv=B('data4')-.2,so=W('data4','sixteen')-.35;
+ const mvp=P(mv,.9),cx=mix(960,1375,mvp),shr=mix(1,.86,mvp),R0=8.6;
+ const n42=P(sp,.5)*(1-P(mu-.3,.4));if(n42>0)G(430,540,mix(.8,1,n42),n42,()=>tx('42',0,0,330,INK,900));
+ const num=P(W('data4','two')-.1,.3)*(1-P(so,.4));if(num>0)G(440,540,1,num,()=>tx(N0(mix(0,ND,P(W('data4','two')-.1,W('data4','eighty')-W('data4','two')+.5,out))),0,0,236,INK,900));
+ const scanX=mix(330,1590,P(sc0,sc1-sc0,lin));
+ for(let k=0;k<ND+NB;k++){const bad=k>=ND,par=k%42,gx=1240+(par%7-3)*96,gy=540+(Math.floor(par/7)-2.5)*96;let X,Y,r,c=INK,a=1;
+  const j=bad?Math.floor(rnd(k)*2400)+60:k,rad=R0*Math.sqrt((bad?j+.5:j)+.5)*1.0,hx=960+rad*Math.cos(GA*j+(bad?.11:0))*1.28,hy=540+rad*Math.sin(GA*j+(bad?.11:0));
+  if(k<42){const q=P(sp-.2+par*.012,.6,out);X=mix(1240,gx,q);Y=mix(540,gy,q);r=mix(T<sp-.2?30:30,24,q);if(T<sp-.2&&k>0)continue;const m=P(mu+par*.01,1);X=mix(X,hx,m);Y=mix(Y,hy,m);r=mix(r,k<42?10:5.6,m);r=mix(r,5.6,P(mv,.6));c=col(INK,'#7f8b97',P(mv,.6))}
+  else{const at=mu+.1+(j/ND)*2.4+rnd(k)*.25,q=P(at,.85,out);if(q<=0)continue;X=mix(mix(gx,hx,P(mu+par*.01,1)),hx,q);Y=mix(gy,hy,q);r=5.6*q;c='#7f8b97'}
+  if(bad&&hx<scanX&&T>sc0){const tt=sc0+(hx-330)/1260*(sc1-sc0),d=T-tt;c=BAD;r=9;Y+=Math.max(0,d-.25)**2*1500;X+=(rnd(k+5)-.5)*120*Math.max(0,d-.25);a=1-P(tt+.7,.6,lin)}
+  X=cx+(X-960)*shr;Y=540+(Y-540)*shr;
+  if(!bad){const f=k%16,[fx,fy]=fnPos(f),q=P(so+rnd(k)*.75,.85);if(q>0){X=mix(X,fx+(rnd(k+9)-.5)*330,q);Y=mix(Y,fy+(rnd(k+3)-.5)*70,q)-Math.sin(q*Math.PI)*60;c=col('#7f8b97',CALL,q*1.5);a=1-P(so+.95+rnd(k)*.6,.3,lin)}}
+  if(a<=0)continue;x.globalAlpha=a;x.fillStyle=c;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()}
+ x.globalAlpha=1;
+ if(T>sc0-.1&&T<sc1+.3){const a=P(sc0-.1,.2)*(1-P(sc1,.3));x.globalAlpha=a;rr(scanX-5,150,10,780,5,INK);x.globalAlpha=1}
+ // one sentence that keeps changing
+ const mA=W('data2','variations')+.35,mB=E('data2')+.05,ma=pop(mA)*(1-P(mB,.35));if(ma>0){let i=0,at=mA;MUT.forEach((m,k)=>{if(k){const t=W('data2',m[1])+(m[2]||0);if(T>=t){i=k;at=t}}});const b=Math.sin(cl((T-at)/.25)*Math.PI)*.06;G(960,540,ma*(1+b),1,()=>{const s=MUT[i][0],w=bubW(s,76);rr(-w/2-16,-90,w+32,180,76,WH);bub(s,76)})}
+ // sixteen functions
+ const keep=3,ex=P(B('messy0')-.1,.6);FN.forEach((n,i)=>{const at=so+.55+i*.035,s=pop(at,.5);if(s<=0)return;const[fx,fy]=fnPos(i);if(i===keep&&ex>0)return;G(fx,fy,s,1-ex,()=>{rr(-212,-62,424,124,20,CALL);tx(n,0,0,32,WH,700,'center',1)})});
+}
+/* ================= 5. Messy speech ================= */
+const MW=[['Um',0,'um'],['send',0,'send'],['like',0,'like'],['99.99',1,'ninety'],['to',0,'to'],['uh',0,'uh'],['Alex',1,'alex'],['from',0,'from'],['savin',1,'savin']];
+function messy(){
+ const a=P(B('messy0')-.1,.9),[fx,fy]=fnPos(3),fin=E('messy1')+.35;const z=72,ws=MW.map(m=>tw(m[0],z,600)),gap=26,tot=ws.reduce((s,w)=>s+w+gap,-gap);
+ const wa=P(B('messy_c')-.35,.4)*(1-P(E('messy_c')+.1,.4));G(960,250,1,wa,()=>speech('messy_c',6.4,240));
+ const bs=P(W('messy_c','um')-.15,.4,out),bo=P(fin,.5);let shown=0;MW.forEach((m,i)=>{shown+=(ws[i]+gap)*P(W('messy_c',m[2])-.12,.22,out)});
+ const X0=960-tot/2;if(bs>0)G(0,0,1,1-bo,()=>{const w=Math.max(60,shown)+90;rr(X0-58,470-78,w,156,[60,60,60,12],USER)});
+ const fl=W('messy1','messy'),cln=W('messy1','clean')-.1;let X=X0;const cz=52,cv=['99.99','savings','Alex'],full=chipW('send_to_beneficiary',cv,cz);
+ const on=[0,2,1].map(k=>P(cln+k*.16+.55,.2,out));// slot order: amount, account, person
+ const Cx=mix(fx,960,a),Cy=mix(fy,800,a),vis=a*(1-0);
+ if(a<1)G(Cx,Cy,1,1-P(B('messy0')+.5,.3),()=>{rr(-212,-62,424,124,20,CALL);tx('send_to_beneficiary',0,0,32,WH,700,'center',1)});
+ G(960,800,mix(.5,1,P(B('messy0')+.4,.5,out)),P(B('messy0')+.45,.35),()=>chip('send_to_beneficiary',cv,cz,{on}));
+ let sx=960-full/2+cz*.65+tw('send_to_beneficiary',cz,700,1)+cz*.4;const sc=cv.map(v=>{const b=tw(v,cz*.9,700,1)+cz*.75,c=sx+b/2;sx+=b+cz*.4;return c});
+ let q=0;MW.forEach((m,i)=>{const c=X+ws[i]/2,at=W('messy_c',m[2])-.1,s=pop(at,.35),junk=!m[1],d=junk?P(fl+i*.03,.45):0;
+  if(s>0)G(c,470-(1-s)*30+(junk&&d>0&&d<1?Math.sin(T*70+i)*5:0),s,(junk?1-.68*d:1-.75*P(cln+q*.16,.2))*(1-bo),()=>tx(m[0],0,0,z,WH,600));
+  if(['Um','like','uh'].includes(m[0])&&d>0)x.save(),x.globalAlpha=.75*(1-bo),line([[c-ws[i]/2-6,474],[c+ws[i]/2+6,474]],WH,7,d),x.restore();
+  if(m[1]){const t0=cln+q*.16,p=P(t0,.62),S=[0,2,1][q],v=p<.5?m[0]:cv[S];if(p>0&&p<1)G(mix(c,sc[S],p),mix(470,800,p)-Math.sin(p*Math.PI)*40,1,1,()=>{const zz=mix(z,cz*.9,p),w=tw(v,zz,700,1)+40;rr(-w/2,-zz*.72,w,zz*1.44,12,WH,CALL,4);tx(v,0,0,zz,CALL,700,'center',1)});q++}
+  X+=ws[i]+gap});
+}
+/* ================= 6. Training ================= */
+const DG=k=>[960+(k%6-2.5)*104,540+(Math.floor(k/6)-2)*104];
+const barG=k=>[150+k*44,510];
+const turnAt=()=>[W('train2','dials'),W('train3','closer')+.35,W('train4','correct')+.2];
+function dial(k,X,Y,r,a,ink){x.save();x.translate(X,Y);x.beginPath();x.arc(0,0,r,0,TAU);x.strokeStyle=ink;x.lineWidth=5;x.stroke();x.rotate(a);line([[0,-4],[0,-r*.66]],ink,8);x.restore()}
+function dialA(k){const t=turnAt(),h=rnd(k)*TAU,s=k%2?1:-1,g=mix(.6,1,rnd(k+3));let a=h+s*g*(2.5*P(t[0],1.1)+1*P(t[1],.8)+.22*P(t[2],.5));const r0=W('train5','eight')-.4,q=cl((T-r0)/(E('train5')+.3-r0));if(q>0)a+=s*g*1.6*q**.4+Math.sin(T*(14+k%5)+k)*.5*(1-q)**2*Math.min(1,q*8);return a}
+function guess(n,v,ok,X,Y,at,vt,fade=1){const s=P(at,.5,out);if(s<=0)return;G(mix(1240,X,s),Y,mix(.4,1,s),cl(s*2)*fade,()=>{chip(n,v,38);const w=chipW(n,v,38);G(-w/2-58,0,pop(vt,.4),1,()=>mark(ok,34))})}
+function train(){
+ const w0=B('train1')-.45,fl=P(w0,.95,io);x.fillStyle=INK;x.beginPath();x.arc(960,800,fl*1500,0,TAU);x.fill();
+ const la=1-P(W('train5','repeat')-.1,.5)*.0,LX=110,out5=P(W('train5','repeat'),.5);
+ const c0=W('train1','show')-.1;const seq=[['u','Cancel my card',c0],['c',[],c0+.22],['u','Debit card',c0+.44]];
+ seq.forEach((m,i)=>{const s=pop(m[2]);const Y=335+i*137;if(m[0]==='u'){const w=bubW(m[1],46);G(LX+w/2,Y,s,1,()=>bub(m[1],46))}else{const w=chipW('cancel_card',[],40);G(LX+w/2,Y,s,1,()=>chip('cancel_card',[],40))}});
+ // the answer, and the lid over it
+ const aw=chipW('cancel_card',['debit'],40),ah=100,AX=LX+aw/2,AY=335+3*137,sA=pop(c0+.66),lid=P(W('train1','cover')-.05,.45,io)-P(W('train4','correct')-.1,.5,io);
+ G(AX,AY,sA,1,()=>chip('cancel_card',['debit'],40));
+ if(lid>0){x.save();x.beginPath();x.roundRect(AX-aw/2-8,AY-ah/2-4,(aw+16)*lid,ah+8,18);x.clip();x.fillStyle=WH;x.fillRect(AX-aw/2-8,AY-60,aw+16,120);x.strokeStyle='#dfe5ea';x.lineWidth=16;for(let i=-4;i<20;i++){x.beginPath();x.moveTo(AX-aw/2+i*44-60,AY+70);x.lineTo(AX-aw/2+i*44+60,AY-70);x.stroke()}rr(AX-52,AY-42,104,84,14,WH);tx('?',AX,AY,72,INK,900);x.restore()}
+ for(let k=0;k<30;k++){const s=pop(W('train1','now')+.1+k*.018),[X,Y]=DG(k);G(X,Y,s,1,()=>dial(k,0,0,40,dialA(k),WH))}
+ // guesses
+ const gone=1-P(W('train5','repeat')-.05,.4);
+ guess('transfer_money',[],0,1610,370,W('train2','guesses'),W('train2','wrong'),gone);
+ guess('cancel_card',['credit'],0,1610,540,W('train3','guesses'),W('train3','closer'),gone);
+ guess('cancel_card',['debit'],1,1610,710,W('train4','and'),W('train4','correct'),gone);
+ // 800 rounds
+ const r0=W('train5','repeat')+.15,r1=W('train5','learns')+.5,q=cl((T-r0)/(r1-r0));if(q>0){const e=io(q),pos=e*46;x.save();x.beginPath();x.rect(1290,190,630,700);x.clip();const NM=[['transfer_money',[]],['cancel_card',['credit']],['pay_bill',[]],['cancel_card',[]],['reset_pin',[]]];
+  for(let i=Math.floor(pos)-4;i<=pos+4;i++){if(i<0)continue;const ok=i>=44||rnd(i+2)>Math.exp(-i/11),m=ok?['cancel_card',['debit']]:NM[i%5],Y=540+(i-pos)*150,a=1-Math.min(1,Math.abs(Y-540)/380);G(1610,Y,1,a*P(r0,.3),()=>{chip(m[0],m[1],38);const w=chipW(m[0],m[1],38);G(-w/2-58,0,1,1,()=>mark(ok,34))})}x.restore();
+  G(960,965,1,P(r0,.3),()=>tx(N0(Math.max(1,e*800))+' rounds',0,0,84,WH,800))}
+}
+/* ================= 7. LoRA ================= */
+function lora(){
+ const a=B('lora1')-.55,wp=P(a,.95);x.fillStyle=WH;x.beginPath();x.arc(960,500,wp*1500,0,TAU);x.fill();
+ const mo=k=>P(a+.2+k*.012,.9),fr=k=>P(W('lora2','freeze')-.1+k*.016,.35),mg=P(W('lora3','merge')+.15,.6,io),cp=P(W('lora3','banking')-.2,.8),H=560,strip=H*4884480/134515008;
+ const fa=P(W('lora1','change')-.1,.35)-P(W('lora2','with'),.5);
+ for(let k=0;k<30;k++){const p=mo(k),[dx,dy]=DG(k),[bx,by]=barG(k),c=(k-14.5)*14.2;
+  const X=mix(mix(dx,bx,p),960+c,cp),Y=mix(mix(dy,by,p),540,cp),w=mix(mix(80,34,p),15,cp),h=mix(mix(80,H,p),250,cp);
+  let f=col(INK,'#aeb8c2',fr(k));if(mg>0)f=col('#aeb8c2',INK,mg);const or=fa*cl(Math.sin((T-W('lora1','change'))*5-k*.22)*.5+.6);if(or>0)f=col(INK,CALL,or);
+  const ring=1-P(a+.2+k*.012+.25,.4);rr(X-w/2,Y-h/2,w,h,mix(40,mix(10,2,cp),p),p>.02?f:null,null);
+  if(ring>0){x.globalAlpha=ring;rr(X-w/2,Y-h/2,w,h,mix(40,10,p),INK);x.save();x.translate(X,Y);x.rotate(dialA(k));line([[0,-4],[0,-26]],WH,8);x.restore();x.globalAlpha=1}
+  const sp=P(W('lora2','thin')-.1+k*.03,.5,back);if(sp>0&&cp<1){const y=mix(Y+h/2+26,Y+h/2-strip,mg);x.globalAlpha=(1-cp)*cl(sp);rr(X-w/2,y+(1-sp)*70,w,strip,5,CALL);x.globalAlpha=1}}
+ // numbers
+ const n1=P(W('lora1','hundred')-.1,.4)*(1-P(W('lora2','less')-.2,.3)),n2=P(W('lora2','less')-.05,.4)*(1-P(W('lora3','merge'),.35));
+ if(n1>0)G(1680,440,1,n1,()=>{tx(N0(135*P(W('lora1','hundred')-.1,1.1,out))+'M',0,0,170,INK,900);tx('numbers',0,118,52,DIM,600)});
+ if(n2>0)G(1680,440,mix(.8,1,n2),n2,()=>{tx('< 4%',0,0,158,CALL,900);tx('is trained',0,118,52,DIM,600)});
+ const lg=P(W('lora2','freeze')-.1,.4)*(1-P(W('lora3','merge'),.35));if(lg>0){x.globalAlpha=lg;tx('frozen',130,186,44,DIM,700,'left');x.globalAlpha=lg*P(W('lora2','strip')-.1,.4);tx('trained',130,886,44,CALL,700,'left');x.globalAlpha=1}
+ // becomes the model box, inside a laptop
+ const bx=P(W('lora3','specialist')-.15,.5),lp=P(W('lora3','runs')-.1,.9),lo=P(B('live0')-.35,.5);
+ if(lp>0){x.save();x.globalAlpha=1-lo;const sy=540;rr(960-560*lp,sy-330*lp,1120*lp,660*lp,40,null,INK,14);line([[960-720*lp,sy+372],[960+720*lp,sy+372]],INK,34);x.restore()}
+ if(bx>0)G(960,540,1,bx,()=>station(2,0,1));
+}
+/* ================= 8. Live ================= */
+const ST=[['Customer','speaks'],['Speech to text','Qwen3-ASR'],['Our model','SmolLM2'],['Plain code','orchestrator'],['Text to speech','Kokoro'],['Customer','listens']],SP=1120,SW=450,SH=250;
+function station(i,on=0,rot){const o=i===2,f=o?(on>0?col(WH,CALL,on):WH):col(SOFT,INK,on);rr(-SW/2,-SH/2,SW,SH,34,f,o?CALL:null,10);const c=on>.5?WH:INK;tx(ST[i][0],0,-24,56,c,800);tx(ST[i][1],0,44,36,on>.5?WH:DIM,600)}
+let CAM=[0,0,1];
+const KEY=()=>[[0,0,2*SP,0,1],[W('live0','the'),1.1,2.5*SP,0,.28],[E('live0')-.05,1,.46*SP,0,1.05],[W('live1','speech')-.2,1.1,1.17*SP,0,1.2],[B('live2')-.1,1.1,2.14*SP,0,1.2],[B('live3')-.25,1.2,2.8*SP,0,1.2],[W('live3','so')-.1,.9,3.5*SP,0,1.05],[W('live3','and')-.1,1.1,4.1*SP,0,1.2],[B('live_b1')-.45,1,4.5*SP,0,1.05],
+ [E('live_b1')-.15,1,2.5*SP,-420,.28],[W('live5','full')+.3,1,3.0*SP,390,.72],[B('live_b2')-.85,.95,2.5*SP,-420,.28],[W('end2','the')-.1,1.2,2*SP,0,.92]];
+function cam(){let c=[2*SP,0,1];for(const[t,d,a,b,z]of KEY()){const p=P(t,d||.01);c=[mix(c[0],a,p),mix(c[1],b,p),Math.exp(mix(Math.log(c[2]),Math.log(z),p))]}return c}
+const at=(wx,wy=0)=>[960+(wx-CAM[0])*CAM[2],540+(wy-CAM[1])*CAM[2]];
+const oz=()=>CAM[2]**(CAM[2]>1?.9:.5); // boxes shrink more slowly than the distances, so labels stay readable
+const Q4='Could you provide credit or debit,|and the last 4 digits?';
+const two=(s,z)=>{const L=s.split('|'),w=Math.max(...L.map(k=>tw(k,z)))+z*1.5,h=z*(L.length*1.3+.8);rr(-w/2,-h/2,w,h,[z*.8,z*.8,z*.16,z*.8],WH,LINE,4);L.forEach((k,i)=>tx(k,0,(i-(L.length-1)/2)*z*1.3,z,INK,600))};
+// draw something passing through a box: only the part on its own side of the box is visible
+const through=(X,side,f)=>{x.save();x.beginPath();side<0?x.rect(-4000,0,X+4000,1080):x.rect(X,0,6000,1080);x.clip();f();x.restore()};
+function live(){
+ CAM=cam();const z=CAM[2],k=oz(),t0=B('live0')-.35,appear=P(t0+.2,.7),wide=cl((.62-z)/.3),e2=P(W('end2','the')-.1,.9);
+ const O=(wx,f,a=1,s=1)=>{const[X,Y]=at(wx);G(X,Y,k*s,a,f)};
+ const oth=1-e2;
+ // the track
+ x.globalAlpha=appear*oth;line([at(0),at(5*SP)],LINE,14*k);x.globalAlpha=1;
+ const c1=B('live_c1'),a1=W('live1','turns'),a2=W('live2','turns')-.1,go3=W('live3','so')-.15,o3=W('live3','asks')-.15,a4=W('live3','speech')-.1,o4=W('live3','says')-.1;
+ const seen=1-P(E('live_b1')+.05,.4);
+ const pass=(i,tin,f1,fromX,tout,f2,toX,leave)=>{// object goes in at station i, comes out changed
+  const X=at(i*SP)[0];if(f1&&T<tin+.9)through(X,-1,()=>O(mix(fromX,i*SP+330,P(tin,.9,inn)),f1));if(f2&&T>tout&&T<leave)through(X,1,()=>O(mix(i*SP-330,toX,P(tout,.8,out)),f2))};
+ if(seen>0&&z>.5){x.save();x.globalAlpha=seen;
+  if(T>c1-.3)pass(1,a1-.35,()=>speech('live_c1',5.6,230),.5*SP,a1+.2,()=>bub('Cancel my card.',58),1.5*SP,a2-.25);
+  pass(2,a2-.25,T>=a2-.25?()=>bub('Cancel my card.',58):null,1.5*SP,a2+.35,()=>G(0,0,.72,1,()=>form('cancel_card',SL.slice(0,2),[0,1].map(i=>({v:'',p:0,x:pop(W('live3','two')+.1+i*.28,.4),pulse:0})),700)),2.5*SP,go3);
+  pass(3,go3,T>=go3?()=>G(0,0,.72,1,()=>form('cancel_card',SL.slice(0,2),[{v:'',p:0,x:1},{v:'',p:0,x:1}],700)):null,2.5*SP,o3+.1,()=>two(Q4,33),3.5*SP,a4-.1);
+  pass(4,a4-.1,T>=a4-.1?()=>two(Q4,33):null,3.5*SP,o4,()=>speech('live_b1',3.1,230),4.5*SP,1e9);x.restore()}
+ // which station is lit
+ const lit=[[c1-.1,c1+2.2,0],[a1-.1,a1+1,1],[a2,a2+1.2,2],[B('live3'),o3+.7,3],[a4+.3,o4+.8,4],[B('live_b1')+.1,E('live_b1'),5],[B('live_c2')-.1,E('live_c2'),0],[W('live4','text')-.25,W('live4','text')+.35,1],[W('live4','function')-.25,W('live4','function')+.9,2],[W('live5','this'),E('live5')+.6,3],[B('live_b2')-.6,B('live_b2')+.1,4],[B('live_b2')+.1,E('live_b2'),5],[W('end1','sound')-.05,W('end1','in')+.2,0],[W('end1','text')-.1,W('end1','text')+.35,1],[W('end1','action')-.1,W('end1','action')+.45,2],[W('end1','sound',1)-.1,E('end1')+.3,5]];
+ // the bank hangs below the code
+ const bk=P(W('live5','full')+.2,.7)*(1-P(B('live_b2')-.85,.5));if(bk>0){const A=at(3*SP,SH/2*k/z),C=at(3*SP,740);line([A,C],LINE,14*k,bk);const dr=P(W('live5','calls')-.1,.55);if(dr>0&&dr<1){x.fillStyle=CALL;x.beginPath();x.arc(mix(A[0],C[0],dr),mix(A[1],C[1],dr),20,0,TAU);x.fill()}const cc=W('live5','bank')+.15;G(C[0],C[1]+20,bk*1.12,1,()=>card('7410',P(cc+.22,.3),P(cc,.26,inn)),0);G(C[0]-330,C[1]+20,1,P(W('live5','so')-.1,.4)*bk,()=>tx('Bank',0,0,60,INK,800,'right'))}
+ for(let i=0;i<6;i++){const[X,Y]=at(i*SP);if(X<-500||X>2420)continue;let on=0;lit.forEach(([a,b,n])=>{if(n===i)on=Math.max(on,P(a,.25)-P(b,.35))});const isM=i===2;G(X,Y,k*(1+on*.07),(isM?1:appear*oth),()=>station(i,on))}
+ // second pass: the message rides above the line and changes shape at each stop
+ const RY=z=>mix(0,-215,wide),s2=B('live_c2')-.2;
+ const sx=i=>at(i*SP)[0],ly=at(0)[1];
+ if(T>s2&&T<B('end1')-.1){const hop=[[W('live4','sound')-.15,.55,1],[W('live4','function')-.3,.5,2],[W('live5','this')-.1,.6,3],[B('live_b2')-.75,.55,4],[B('live_b2')-.05,.5,5]];let px=0;hop.forEach(([a,d,n])=>px=mix(px,n,P(a,d)));
+  const X0=sx(0)+(sx(1)-sx(0))*px,U=1.3,Y=ly-mix(235,300,cl((z-.35)/.3)),m1=W('live4','text')-.1,m2=W('live4','function')+.12,m3=B('live_b2')-.12,m4=B('live_b2')+.22,f=P(s2,.4)*(1-P(B('end1')-.5,.4)),eat=P(W('live5','full')+.3,.5,inn);
+  const ph=(a,b,fn)=>{const s=P(a,.3,back)*(1-P(b,.18));if(s>0)G(X0,Y,s*U,f,fn)};
+  {const s=P(s2,.3,back)*(1-P(m1,.18));if(s>0)G(Math.max(X0,330),Y,s*U,f,()=>speech('live_c2',2.8,170))}
+  ph(m1,m2,()=>bub('Debit, 7410.',46));
+  if(eat<1)ph(m2,m3,()=>G(0,-42+eat*150,.56*(1-eat*.7),1-eat,()=>{form('cancel_card',SL.slice(0,2),[{v:'debit',p:P(m2+.25,.3)},{v:'7410',p:P(m2+.45,.3)}],700);G(350,-193,pop(W('live5','full')-.1)/.8,1,()=>mark(1,44))}));
+  if(T>m3){const u=P(m4,.5),s=P(m3,.3,back);G(mix(Math.min(X0,1540),1440,u),Y-u*205,s*U,f,()=>two('Done. Your debit card ending in|7410 has been cancelled.',32));if(T>m4)G(1440,Y+10,P(m4+.1,.3,back),f,()=>speech('live_b2',3,200))}}
+ // what the message is right now
+ {const L=[['sound',AUD,c1-.1],['text',USER,a1+.45],['function call',CALL,a2+.6],['question',INK,o3+.35],['sound',AUD,o4+.2]],on=P(c1-.3,.4)*(1-P(E('live_b1')-.1,.35));if(on>0){const g=70,zs=54,ws=L.map(l=>tw(l[0],zs,800)),tot=ws.reduce((a,b)=>a+b+g,-g)+4*70;let X=960-tot/2;x.save();x.globalAlpha=on;L.forEach((l,i)=>{const p=pop(l[2]);G(X+ws[i]/2,930,Math.max(p,.001),1,()=>tx(l[0],0,0,zs,l[1],800));X+=ws[i];if(i<4){arrow(X+g/2,X+g/2+70,930,P(L[i+1][2]-.15,.4),LINE,8);X+=g+70}});x.restore()}}
+ // closing line: the four shapes
+ const g=(n,w,i,fn)=>{const s=pop(W('end1',w,n)-.12);if(s>0)G(sx(i),ly-235,s*1.25,1-P(W('end2','the')-.3,.4),fn)};
+ if(T>B('end1')-.1&&T<B('end2')+1.5){g(0,'sound',0.05,()=>speech('live_c1',2.1,170,{full:1}));g(0,'text',1.02,()=>bub('Cancel my card.',28));g(0,'action',2.05,()=>chip('cancel_card',[],30));g(1,'sound',4.5,()=>speech('live_b2',1.7,170,{full:1}))}
+ // the last picture: practice above, live below, same box
+ if(e2>0){const q=P(W('end2','does')-.1,.7),q2=P(W('end2','what')-.1,.7),[X,Y]=at(2*SP);
+  const row=(p,dy,l,r)=>{if(p<=0)return;const fo=1;G(mix(X-260,X-600,p),Y+dy,1,p*fo,()=>bub(l,48));arrow(X-600+bubW(l,48)/2+24,X-255,Y+dy*.55,0);G(mix(X+260,X+610,p),Y+dy,1,p*fo,()=>chip('cancel_card',['debit',r],38))};
+  row(q,120,'Debit, 7410.','7410');row(q2,-120,'Ending in 4422','4422');
+  const cu=(p,dy)=>{if(p<=0)return;x.save();x.globalAlpha=p;x.strokeStyle=LINE;x.lineWidth=9;x.lineCap='round';const lw=dy<0?bubW('Ending in 4422',48):bubW('Debit, 7410.',48),a=X-600+lw/2+18,b=X-SW/2*k-16,c=X+SW/2*k+16,d=X+610-chipW('cancel_card',['debit','7410'],38)/2-18;x.beginPath();x.moveTo(a,Y+dy);x.bezierCurveTo((a+b)/2,Y+dy,(a+b)/2,Y+dy*.35,b,Y+dy*.35);x.moveTo(c,Y+dy*.35);x.bezierCurveTo((c+d)/2,Y+dy*.35,(c+d)/2,Y+dy,d,Y+dy);x.stroke();x.restore()};cu(q,120);cu(q2,-120);
+  G(X-600,Y+215,1,q,()=>tx('in the live call',0,0,40,DIM,700));G(X-600,Y-215,1,q2,()=>tx('in training',0,0,40,DIM,700))}
+}
+function draw(t){T=t;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;bg(WH);
+ const s=(a,b)=>T>=a&&T<b;
+ if(s(0,E('hook2')+.9))hook();
+ if(s(E('hook2')+.9,B('slot1')+.75))chat();
+ if(s(B('slot1')-.05,E('slot5')+.9))slots();
+ if(s(E('slot5')+.85,B('messy0')+.6))dots();
+ if(s(B('messy0')-.1,B('train1')+.6))messy();
+ if(s(B('train1')-.45,B('lora1')+.45))train();
+ if(s(B('lora1')-.55,B('live0')-.0))lora();
+ if(T>=B('live0')-.0)live();
+ const f=P(TL.dur-.7,.6,lin);if(f>0){x.globalAlpha=f;bg(WH);x.globalAlpha=1}
+}
+window.ready=Promise.all([document.fonts.load('600 40px RHD'),document.fonts.load('700 40px RHM')]).then(()=>{draw(+(location.hash.slice(1)||0));return TL.dur});
+window.grab=(t,q=.96)=>{draw(t);return document.getElementById('c').toDataURL('image/jpeg',q).slice(23)};
+</script>
