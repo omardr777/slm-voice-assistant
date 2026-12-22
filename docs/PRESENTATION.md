@@ -1,5 +1,21 @@
 # Slides and videos
 
+## Graduation presentation
+
+| File | What it is |
+|---|---|
+| [presentation/slides.html](presentation/slides.html) | The slides. Download and open in Chrome or Edge; works offline. Right arrow for the next step, F for full screen |
+| [presentation/Speaker Script.docx](<presentation/Speaker Script.docx>) | What each speaker says, with click cues, timing and expected questions |
+| [presentation/slides-backup.pdf](presentation/slides-backup.pdf) | The same slides without animation |
+
+The film is not finished. The film slide shows a still picture until `film.mp4` is placed next to `slides.html`.
+
+To change them, edit `presentation/src/deck.html` or `presentation/src/script.py`, then run in `presentation/src/`:
+`node build.mjs` (slides and PDF, needs Chrome) and `uv run --no-project --with python-docx python script.py`
+(script; it reports any click that does not match the slides).
+
+## Explainer slides and videos
+
 | File | What it is |
 |---|---|
 | [slides.html](slides.html) | Interactive slides for a newcomer: the training data, fine-tuning, and a live voice call. Download it and open it in a browser; it works offline |
@@ -26,4 +42,3 @@ node docs/video/v2/render.mjs                    # the full video
 
 Run `voice.py` once first: its output folder `build/` is not in git. `render.mjs` contains the macOS path to Chrome, so on Windows edit that line.
 
-A separate two-minute story film for the graduation presentation is in progress and not in the repo yet.
