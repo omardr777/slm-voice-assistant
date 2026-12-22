@@ -9,7 +9,7 @@ from docx.shared import Pt,RGBColor,Cm
 H=Path(__file__).parent
 P=[
 ("Omar Hejazi","Overview","0:00 to 3:30, including the film","2:30",150,["Sentence that starts it all: “Hello everyone. Before we talk about our project, please meet Mohammed.”","Leave room for the laugh after the film. Count to two, then speak.","Say “understood, noticed, asked” slowly. It is the idea people should remember."],
- [("title","Hello everyone. Before we talk about our project, please meet Mohammed."),("film","(Play the film: press the right arrow. Wait until it ends, then press it again.)"),
+ [("film","Hello everyone. Before we talk about our project, please meet Mohammed. (Play the film and wait until it ends.)"),("title","(The project title appears. Press the right arrow once.)"),
   ("1","Poor Mohammed. He solved one problem and gave himself a new one. (Pause.) But let's look at the assistant. What did it just do? Mohammed was in a panic, and he said only this: “Cancel my card. Right now!” [click] First, it understood him. He didn't open a menu or look for the right button. He just spoke. [click] Second, it noticed that something was missing. Which card? What number? He never told it. [click] And third, it asked him. It did not cancel just any card. For a person at a bank counter, this is easy. For a computer, it is hard, and that is our project."),
   ("2","Here is the idea in one picture. [click] On one side, a person says what he needs, in his own words. [click] In the middle, a small language model listens and picks the right action. [click] On the other side, the bank does it. The model does not move money, and it does not write the answer. It only decides what should happen. The bank's own system does the rest. [click] And we don't want to build this only for Mohammed's bank. Every organization with an app already has a list of functions. A bank can cancel a card. A university can register a course. Our platform starts from that list, and prepares an assistant for that organization. Today we have a working prototype for one simulated bank, and you will see it at the end. But first, there is a fair question. So why doesn't every bank have this already?")],"So why doesn't every bank have this already?"),
 ("Hadi Al-Shalabi","The gap and its effect","3:30 to 6:00","2:30",300,["Learn only your first sentence by heart: “Because every option today asks for a sacrifice.”","The four rows on slide 3 are your notes. One row, one or two sentences.","You are done by minute six. You don't have to answer questions unless you want to."],
@@ -34,7 +34,7 @@ clean=lambda t:re.sub(r'\([^)]*\)|\[click\]','',t); words=lambda t:len(clean(t).
 for n,part,when,dur,target,tips,sl,_ in P:
     w=sum(words(t) for i,t in sl); print(f'{n:22}{dur}  {w} words  {w/ (int(dur[0])+int(dur[2:])/60):.0f} wpm')
     for i,t in sl:
-        if t.count('[click]')!=clicks[i]: bad+=1; print('  CLICK MISMATCH slide',i,t.count('[click]'),clicks[i])
+        if t.count('[click]')!=clicks.get(i,0): bad+=1; print('  CLICK MISMATCH slide',i,t.count('[click]'),clicks.get(i))
 d=Document(); s=d.sections[0]; s.left_margin=s.right_margin=Cm(2.2); s.top_margin=s.bottom_margin=Cm(1.8)
 st=d.styles['Normal']; st.font.name='Calibri'; st.font.size=Pt(13); st.paragraph_format.line_spacing=1.35; st.paragraph_format.space_after=Pt(8)
 AM=RGBColor(0xB8,0x52,0x0E); GR=RGBColor(0x5A,0x66,0x73)

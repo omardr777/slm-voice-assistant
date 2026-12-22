@@ -4,15 +4,17 @@
 
 | File | What it is |
 |---|---|
-| [presentation/slides.html](presentation/slides.html) | The slides. Download and open in Chrome or Edge; works offline. Right arrow for the next step, F for full screen |
+| [presentation/Presentation.pptx](presentation/Presentation.pptx) | **The slides, in PowerPoint.** Editable, with click animations and each speaker's script in the notes |
+| [presentation/slides.html](presentation/slides.html) | The same slides for a browser, offline. Download it first; right arrow for the next step, F for full screen |
 | [presentation/Speaker Script.docx](<presentation/Speaker Script.docx>) | What each speaker says, with click cues, timing and expected questions |
 | [presentation/slides-backup.pdf](presentation/slides-backup.pdf) | The same slides without animation |
 
-The film is not finished. The film slide shows a still picture until `film.mp4` is placed next to `slides.html`.
+The film is not finished. When it is, add it as the first slide of `Presentation.pptx`.
 
 To change them, edit `presentation/src/deck.html` or `presentation/src/script.py`, then run in `presentation/src/`:
-`node build.mjs` (slides and PDF, needs Chrome) and `uv run --no-project --with python-docx python script.py`
-(script; it reports any click that does not match the slides).
+`node build.mjs` (browser slides and PDF, needs Chrome), `uv run --no-project --with python-docx python script.py`
+(script; it reports any click that does not match the slides), then `node extract.mjs` and
+`uv run --no-project --with python-docx --with python-pptx python pptx_build.py` (PowerPoint). This replaces edits made in PowerPoint.
 
 ## Explainer slides and videos
 
