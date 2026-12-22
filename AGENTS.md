@@ -34,4 +34,5 @@ training data, also run `eval_slm.py`. The *Smoke test* workflow in GitHub Actio
 - **Call the 97% an upper bound.** The test data comes from the same generator as the training data.
 - Code must run on Windows: use `pathlib`, pass `encoding="utf-8"`, avoid bash-only steps. MLX exists only on Apple Silicon.
 - `.gitignore` hides `lib/`, `build/` and `models/`. After adding files run `git status` and check they appear.
+- Keep `LICENSE`, `NOTICE` and the "Modified from" headers: parts of the code come from Distil Labs' VoiceTeller (Apache 2.0).
 - Never commit `.env`, API keys or recordings of real people.

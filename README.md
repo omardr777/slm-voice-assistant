@@ -62,4 +62,8 @@ Something wrong? See [docs/SETUP.md](docs/SETUP.md).
 | `bankco-slm-finetune/` | Training data, trained adapter, and scripts to generate, train and score |
 | `docs/` | Documentation, report, slides and videos |
 
-The prototype started from [VoiceTeller](https://github.com/distil-labs/distil-voice-assistant-banking), the open-source banking demo by Distil Labs.
+## Credit and licence
+
+The prototype started from [VoiceTeller](https://github.com/distil-labs/distil-voice-assistant-banking), an open-source
+banking demo by Distil Labs (Apache License 2.0). Parts of the dialogue rules, speech modules and function schemas still
+come from it, and the first 10 commits are theirs. [NOTICE](NOTICE) lists the files; the licence is in [LICENSE](LICENSE).

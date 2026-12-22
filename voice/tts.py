@@ -1,3 +1,4 @@
+# Modified from Distil Labs' VoiceTeller (Apache License 2.0). See NOTICE.
 """TTS module — Protocol + Qwen3 implementation.
 
 Pure model inference, no speaker I/O.

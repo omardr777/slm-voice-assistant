@@ -28,7 +28,7 @@ All in `bankco-slm-finetune/data/`. Everything is invented; there is no customer
 | File | Conversations | In git | What it is |
 |---|---|---|---|
 | `job_description.json` | | yes | Task description and the 16 function schemas. The source of truth |
-| `train.jsonl` / `test.jsonl` | 42 / 16 | yes | Hand-written examples (seeds) |
+| `train.jsonl` / `test.jsonl` | 42 / 16 | yes | Seed examples. Some sentences also appear in VoiceTeller's dataset ([NOTICE](../NOTICE)) |
 | `train_synthetic.jsonl` | 2,587 | yes | **What the included model was trained on**, generated with Gemini |
 | `test_synthetic.jsonl` | 353 (1,201 assistant turns) | yes | Test set, from the same generator. Shares no conversation with training |
 | `train_full.jsonl` | 4,911 | no | Everything generated and accepted (Gemini and OpenAI) |

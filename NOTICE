@@ -1,0 +1,22 @@
+BankCo voice assistant
+
+This project started from VoiceTeller by Distil Labs
+(https://github.com/distil-labs/distil-voice-assistant-banking),
+licensed under the Apache License 2.0. The full licence text is in LICENSE.
+Their original commits are kept in this repository's Git history (e9e69e0 to c8616a6).
+
+Files that contain their work, modified by us:
+  voice/asr.py                                    (from asr.py)
+  voice/tts.py                                    (from tts.py)
+  voice/orchestrator.py                           (from orchestrator.py)
+  voice_http_server.py                            (small parts of voice_assistant.py)
+  bankco-slm-finetune/data/job_description.json   (from slm-finetuning/data/job_description.json)
+  bankco-slm-finetune/data/train.jsonl, test.jsonl
+                                                  (some example sentences also appear in their dataset)
+  .gitignore
+
+Unchanged:
+  assets/default_voice.wav
+
+The rest of the repository was added by the project team. Third-party models and
+libraries it downloads keep their own licences.

@@ -1,3 +1,4 @@
+# Modified from Distil Labs' VoiceTeller (Apache License 2.0). See NOTICE.
 """Simple HTTP voice server — POST audio, get JSON + WAV back."""
 
 import argparse, asyncio, base64, io, json, os, subprocess, tempfile, time, wave

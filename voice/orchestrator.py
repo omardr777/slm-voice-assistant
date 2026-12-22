@@ -1,3 +1,4 @@
+# Modified from Distil Labs' VoiceTeller (Apache License 2.0). See NOTICE.
 """BankCo voice orchestrator.
 
 Pairs a lightweight SLM client (OpenAI-compatible API) with a deterministic

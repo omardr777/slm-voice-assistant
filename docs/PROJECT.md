@@ -37,7 +37,8 @@ for missing values, call the organization's own system and give the answer.
 
 ## What works today
 
-This repo is the prototype (MVP), built before the course for one simulated bank:
+This repo is the prototype (MVP), built before the course for one simulated bank. It started from Distil Labs'
+open-source VoiceTeller demo ([what came from it](../NOTICE)):
 
 - the complete voice loop with a website, login and a bank API
 - 16 trained functions, follow-up questions for missing values, fixed replies

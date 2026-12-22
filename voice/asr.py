@@ -1,3 +1,4 @@
+# Modified from Distil Labs' VoiceTeller (Apache License 2.0). See NOTICE.
 """ASR module — Protocol + Qwen3 implementation.
 
 Pure model inference, no microphone I/O.
