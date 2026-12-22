@@ -121,6 +121,8 @@ def main() -> None:
               "http://127.0.0.1:5173", 60, cwd=ROOT / "frontend",
               env={"VITE_VOICE_API_URL": f"http://127.0.0.1:{args.voice_port}"})
         if args.smoke_test:
+            with urllib.request.urlopen("http://127.0.0.1:5173/src/pages/OverviewPage.tsx", timeout=60):
+                print("Website pages compile")
             smoke_test(args.voice_port)
             return
         print("\nOpen http://localhost:5173 and sign in with demo@bankco.io / demo1234\nPress Ctrl+C to stop.")

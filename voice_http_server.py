@@ -43,11 +43,12 @@ def _decode_audio(audio_data: bytes, suffix: str) -> bytes:
 
         result = subprocess.run(
             [
-                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", tmp_path,
+                "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", tmp_path,
                 "-f", "s16le", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1", "-",
             ],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
-            timeout=10,
+            timeout=30,
         )
         if result.returncode != 0 or not result.stdout:
             detail = result.stderr.decode("utf-8", errors="replace").strip()
