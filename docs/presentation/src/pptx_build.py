@@ -31,6 +31,11 @@ def put(tf,runs,lh=None,al=None):
         if r.get('br'): p.add_line_break(); continue
         x=p.add_run(); prev=i==0 or runs[i-1].get('br'); x.text=r['x'].lstrip() if prev else r['x']; f=x.font; f.name,f.size,f.bold=r['f'],Pt(r['size']/2),r['bold']; f.color.rgb=rgb(r['col'])
         if r.get('strike'): x._r.get_or_add_rPr().set('strike','sngStrike')
+def film(slide,path,poster):
+    """Full-screen film that starts on the first click."""
+    v=slide.shapes.add_movie(str(path),0,0,P.slide_width,P.slide_height,poster_frame_image=str(poster),mime_type='video/mp4'); v.name='Film'
+    for t in slide._element.findall(qn('p:timing')): slide._element.remove(t)
+    slide._element.append(etree.fromstring(f'<p:timing xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="6" dur="indefinite" fill="hold"/><p:tgtEl><p:spTgt spid="{v.shape_id}"/></p:tgtEl></p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq><p:video><p:cMediaNode vol="80000"><p:cTn id="7" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{v.shape_id}"/></p:tgtEl></p:cMediaNode></p:video></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>'))
 def animate(slide,groups):
     n=[2]
     def nid(): n[0]+=1; return n[0]
@@ -43,6 +48,7 @@ for d in json.loads((H/'pptx.json').read_text(encoding='utf-8')):
     s=P.slides.add_slide(P.slide_layouts[5]); title=s.shapes.title; used=False
     _,rid=s.part.get_or_add_image_part(str(H/f'pptx-bg/{d["id"]}.jpg'))
     s._element.cSld.insert(0,etree.fromstring(f'<p:bg xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:bgPr><a:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>'))
+    if d['id']=='film': film(s,H/'../../film/mohammeds-trip-draft.mp4',H/'bg/film.jpg')
     groups={}
     for it in d['items']:
         x,y,w,h=it['b']

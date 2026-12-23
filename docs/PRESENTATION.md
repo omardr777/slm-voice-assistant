@@ -11,18 +11,18 @@ Continuing this work? Read [HANDOFF.md](HANDOFF.md) first: decisions, design, fi
 | [presentation/Speaker Script.docx](<presentation/Speaker Script.docx>) | What each speaker says, with click cues, timing and expected questions |
 | [presentation/slides-backup.pdf](presentation/slides-backup.pdf) | The same slides without animation |
 | [presentation/talk-agenda.md](presentation/talk-agenda.md) | The agreed story, order, speakers and the evidence behind each number |
-| [presentation/evidence/](presentation/evidence/) | The comparison on slides 7 and 13: `compare.py` and every raw answer |
+| [presentation/evidence/](presentation/evidence/) | The comparison on backup slide B3: `compare.py` and every raw answer |
 
-The film is not finished. When it is, add it as the first slide of `Presentation.pptx`.
+The first slide is a **draft** of the film ([film/mohammeds-trip-draft.mp4](film/mohammeds-trip-draft.mp4)). The right arrow starts it.
 
 To change them, edit `presentation/src/deck.html` or `presentation/src/script.py`, then run in `presentation/src/`:
 `node build.mjs` (browser slides and PDF, needs Chrome), `uv run --no-project --with python-docx python script.py`
 (script; it reports any click that does not match the slides), then `node extract.mjs` and
 `uv run --no-project --with python-docx --with python-pptx python pptx_build.py` (PowerPoint). This replaces edits made in PowerPoint.
 
-**Order:** film, overview and how one request flows (Omar), the gap (Hadi Al-Shalabi), pipeline and data (Hadi Al Abuallairat), fine-tuning (Ali),
-Mohammed's request step by step (Raed), results and limits (Hassan), live demo (Omar). Three promises return through the
-talk: private, no ML team, low cost. Before presenting, the demo account needs a debit card ending in 7410.
+**Order:** film, overview (Omar), the gap, how we fill it and its impact (Hadi Al-Shalabi), functions and data (Hadi Al Abuallairat), training (Ali),
+the expected output (Raed), evaluation and next steps (Hassan), prototype (Omar). All content follows the final report. Three promises return through the
+talk: private, no ML team, low cost. The demo account has a debit card ending in 7410, and starting the app makes it active again.
 
 To repeat the comparison, run `python docs/presentation/evidence/compare.py ours` or `base` (Apple Silicon, MLX), or
 `gemini` (needs `google-genai` and `GEMINI_API_KEY`; costs about $0.75 and stops at $2). It replaces the saved answers.

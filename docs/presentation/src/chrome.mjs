@@ -11,9 +11,12 @@ export async function launch(w = 1600, h = 900) {
     if (!t) throw Error('Chrome did not start');
     const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
     let id = 0; const wait = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); wait.get(m.id)?.(m); wait.delete(m.id); };
+    ws.onclose = e => { for (const w of wait.values()) w({ error: { message: `Chrome connection closed (${e.code} ${e.reason})` } }); wait.clear(); };
     const send = (method, params = {}) => new Promise((ok, no) => { wait.set(++id, m => m.error ? no(Error(m.error.message)) : ok(m.result)); ws.send(JSON.stringify({ id, method, params })); });
     const ev = async s => { const r = await send('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-    return { send, ev };
+    // a long string in pieces: Node drops the connection when one message is several MB
+    const big = async s => { const n = await ev(`(window.__big=${s}).length`), P = 1e6; let t = ''; for (let i = 0; i < n; i += P) t += await ev(`__big.slice(${i},${i + P})`); return t; };
+    return { send, ev, big };
   };
   return { open, close: async () => { proc.kill(); await sleep(400); fs.rmSync(prof, { recursive: true, force: true }); } };
 }

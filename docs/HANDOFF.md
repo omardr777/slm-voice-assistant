@@ -9,11 +9,11 @@ Read this whole file first. Status words: **Agreed** = decided, don't reopen wit
 
 | Part | Status |
 |---|---|
-| Slides (PowerPoint, 15 slides + ending + 4 backups) | Done. Omar has not reviewed the last move of slides 3 and 4 in PowerPoint |
-| Speaker script (Word, also in the PowerPoint notes) | Done. Not rehearsed yet |
-| Comparison with Gemini | Done, don't pay to run it again |
-| Film "Mohammed's Trip" | Script agreed by Hadi. Six key frames exist, from the **old** script. **Nothing is animated** |
-| App changes that make the live demo match the film | Not done, waiting for Omar |
+| Slides (PowerPoint: film, title, 17 slides, ending, 7 backups) | Rebuilt on 23 December from the final report. Omar and the speakers have not reviewed them |
+| Speaker script (Word, also in the PowerPoint notes) | Rewritten for the new slides. Not rehearsed yet |
+| Comparison with Gemini | Done, don't pay to run it again. It is not in the report, so it is only on backup slide B3 |
+| Film "Mohammed's Trip" | Story, style and ending confirmed. All 12 stills are drawn. A **draft** film made from the stills is on the first slide. Not animated yet |
+| App changes that make the live demo match the film | Done and tested with typed text. Not tested with a real voice |
 
 ## 2. The presentation
 
@@ -22,55 +22,58 @@ Read this whole file first. Status words: **Agreed** = decided, don't reopen wit
 | Decision | Why |
 |---|---|
 | 20 minutes including a film of about 1 minute. Questions come after and don't count | Course limit |
-| Order: film → overview → gap → technical part, from data to output → results → live demo | Hadi's structure: feel the problem first, then explain it |
+| Order: film → overview → gap, how we fill it and its impact → details, from data to the expected output → prototype | Hadi's structure: feel the problem first, then explain it |
+| **Every slide comes from the final report**, and its source line says where | Hadi, 23 December: the first version did not follow the report. The midterm evaluators asked for these parts too (backup B7) |
 | The goal is **"it matters for organizations"** | Every section says what an organization gains |
-| Three promises return through the talk: **Private. No ML team. Low cost.** | Gives the talk one memory. They are introduced on slide 2 and close the talk |
+| Three promises return through the talk: **Private. No ML team. Low cost.** | Gives the talk one memory. They are introduced on slide 3 and close the talk |
 | One sentence runs through everything: **"Cancel my card. Right now!"** | Connects the film, the slides and the demo |
 | Each speaker ends with a question or line that the next speaker picks up | Cohesion between six speakers |
-| The turning point is **3% → 96.5%** (slides 7 and 13) | The same small model, before and after our training |
+| The main result is the report's **97.0% on generated test data** (slide 15) | 3% → 96.5% and Gemini were measured after the report, so they moved to backup B3 |
 | Every technical step is tied to a benefit | Evaluators see why it matters |
 | Real PowerPoint slides, editable, built with clicks | Hadi asked for presentation slides, not slides that look like a video |
-| No film slide in the file yet. The film becomes the first slide when it is ready | Hadi's request |
+| The film is the first slide. The right arrow starts it | Hadi's request |
 | Few words on a slide; the explanation is in the script | One idea per slide |
 | Use the field's names: small language model, fine-tuning, LoRA | Evaluators look for them |
 | The title slide keeps the official title, all names and the supervisor | It is a graded submission |
-| Omar presents the flow of the system (slides 3 and 4) in the overview | Omar's request on 23 December |
-| Hadi Al-Shalabi speaks early | They get stressed and asked to finish early. They now end at 7:00, not 6:00, so tell them |
+| Omar presents the system architecture (slide 4) in the overview | Omar's request on 23 December |
+| Hadi Al-Shalabi speaks early | They get stressed and asked to finish early. They end at 7:00, so tell them |
 
 ### Slides, speakers and times
 
 | Slides | Speaker | Time | Content |
 |---|---|---|---|
 | Film, title | | 0:00–1:00 | Mohammed's story |
-| 1–4 | Omar Hejazi | 1:00–4:30 | What just happened · the idea and three promises · one voice turn · the rules |
-| 5–7 | Hadi Al-Shalabi | 4:30–7:00 | What each option gives up · research gap · small model alone: 3% |
-| 8–10 | Hadi Al Abuallairat | 7:00–10:00 | Pipeline · functions · generated training data |
-| 11 | Ali Alhashim | 10:00–12:30 | Fine-tuning with LoRA |
-| 12 | Raed Almozel | 12:30–15:00 | Mohammed's request, step by step |
-| 13–14 | Hassan Leskafi | 15:00–18:00 | Results · what is not proven yet |
-| 15, ending | Omar Hejazi | 18:00–19:00 | Live demo · the three promises again |
+| 1–4 | Omar Hejazi | 1:00–4:15 | **Overview:** the task · the problem P1–P4 · aim and objectives · architecture |
+| 5–8 | Hadi Al-Shalabi | 4:15–7:00 | **The gap:** options today · closest studies · the gap and how we fill it (RQ1–RQ3) · impact |
+| 9–10 | Hadi Al Abuallairat | 7:00–9:30 | **Data to output:** functions · generated and checked data |
+| 11 | Ali Alhashim | 9:30–11:30 | Training with LoRA |
+| 12–13 | Raed Almozel | 11:30–14:00 | The expected output · the rules that check it |
+| 14–16 | Hassan Leskafi | 14:00–17:15 | Evaluation plan · prototype results · status and next steps |
+| 17, ending | Omar Hejazi | 17:15–19:00 | **Prototype**, live · the three promises again |
 
-One minute is spare. If the talk is too long, shorten slide 6 first, then slide 9. Omar's part is the fastest (about 430 words in 3:30).
-Backups for questions: B1 why 16-bit, B2 protections, B3 plan for ARTI 521, B4 how we compared with Gemini.
+The limit is 20 minutes for the film, the talk and the prototype together. One minute is spare. If the talk is too long, shorten slide 6 first, then slide 14.
+Backups for questions: B1 why 16-bit, B2 protections, B3 untrained model and Gemini, B4 requirements, B5 design choices, B6 project management, B7 changes after the midterm.
 
 ### What we may and may not say
 
 These limits are part of the agreement. Evaluators can check them.
 
-- **96.5% is an upper bound.** The test requests were generated the same way as the training data. Always add "on generated test data".
-- **The report says 97%.** Both are real: two random samples of 200.
+- **97.0% is an upper bound.** The test requests were generated the same way as the training data. Always add "on generated test data".
+- **Backup B3 says 96.5%.** Both are real: two random samples of 200.
 - **Never say we beat Gemini.** Say "about the same accuracy on this test". Gemini wrote our training and test data, and its time includes the internet.
 - **Never say it is free.** There is no fee per request, but the organization still runs a computer.
 - **The model never writes the reply.** It only picks the action. The replies are fixed sentences.
 - **Say "no study we found"**, not "nobody has done this".
 - **Not built yet:** confirmation before sensitive actions, a second organization, several actions in one sentence, Arabic, identity check by voice.
 - It is LoRA on a 16-bit model, **not QLoRA**.
+- **The adapter is 20 MB as saved and about 10 MB in 16-bit.** The report says about 10 MB.
 
 Numbers and sources: [PROJECT.md](PROJECT.md#measured-results), [talk-agenda.md](presentation/talk-agenda.md), raw answers in [presentation/evidence/](presentation/evidence/).
 
 ## 3. The film
 
-**Open: Omar has not confirmed this story and style.** Hadi likes both and asked to wait for that confirmation before animating.
+**Confirmed on 23 December:** the story, the style, the ending (the joke, then straight to the title slide) and a silhouette only for the joke.
+The stills still need approval from Omar and Hadi before anyone animates.
 
 ### Agreed with Hadi
 
@@ -97,20 +100,23 @@ Numbers and sources: [PROJECT.md](PROJECT.md#measured-results), [talk-agenda.md]
 | 9 | One card gets one big red CANCELLED stamp | **Assistant:** Done. Your debit card ending in 7410 has been cancelled. |
 | 10 | He leans back and breathes out. The warm light and music return | |
 | 11 | He imagines a new phone with a price tag. Pause. The thought changes to the cancelled card. He freezes | **Narrator:** There was just one thing Mohammed forgot. He needs a new phone… *(pause)* and he just cancelled his only card. |
-| 12 | **Open:** end on the joke, or on a logo card | |
+| 12 | No end card: the next slide is the title | |
 
 7410 is invented, so it is safe to show. Shots 6 to 9 worked on our real model with typed text and a stand-in bank, not with a real voice.
 Shots 1, 3, 4, 5 and 10 come from [Hadi's first draft](film/storyboard-original.md), adapted to the agreed style.
 
-### Key frames (style reference)
+### Stills
 
-The style is right, but the content is from the old script. **Redraw** `meet`, `ask`, `verify`, `blocked` and `joke` for one card and the new words; `theft` still matches, except that the wallet becomes one card.
+Drawn on 23 December from the script above, in this order. **Omar and Hadi must approve them.**
 
-| | |
-|---|---|
-| ![Meet Mohammed](film/keyframes/meet.jpg) | ![The theft](film/keyframes/theft.jpg) |
-| ![The request](film/keyframes/ask.jpg) | ![The questions](film/keyframes/verify.jpg) |
-| ![The card](film/keyframes/blocked.jpg) | ![The joke](film/keyframes/joke.jpg) |
+| | | |
+|---|---|---|
+| ![City](film/keyframes/city.jpg) | ![Meet Mohammed](film/keyframes/meet.jpg) | ![The theft](film/keyframes/theft.jpg) |
+| ![Shock](film/keyframes/shock.jpg) | ![Café](film/keyframes/cafe.jpg) | ![The request](film/keyframes/ask.jpg) |
+| ![Empty slots](film/keyframes/slots.jpg) | ![Filled slots](film/keyframes/filled.jpg) | ![Cancelled](film/keyframes/cancelled.jpg) |
+| ![Relief](film/keyframes/relief.jpg) | ![New phone](film/keyframes/phone.jpg) | ![The joke](film/keyframes/joke.jpg) |
+
+[mohammeds-trip-draft.mp4](film/mohammeds-trip-draft.mp4) is a 54-second draft: these stills with a slow camera move, free Kokoro voices, simple sounds and subtitles.
 
 ### Rejected, don't propose again
 
@@ -128,11 +134,11 @@ Omar's rules for the film: clear and simple, real storytelling, no numbers, no e
 
 ### Working order
 
-1. Omar confirms the story, style and ending.
-2. Draw every shot as a still picture. Omar and Hadi approve them.
+1. ~~Omar confirms the story, style and ending.~~ Done.
+2. ~~Draw every shot as a still picture.~~ Done. **Now Omar and Hadi approve them.**
 3. Animate with the free Kokoro voice. Both approve the full film.
 4. **Only then** record a paid voice. Omar was clear: **don't spend any voice credits until the film is approved.**
-5. Put the film in as the first slide of the PowerPoint.
+5. Replace the draft film and build the slides again.
 
 ## 4. Visual identity: Cinematic Futuristic Editorial
 
@@ -161,7 +167,7 @@ Dark, quiet and cinematic: black glass objects, warm amber light against deep bl
 | Sources | Inter, 22 px | Arial |
 
 PowerPoint uses fonts that every computer has, so the slides look the same on any PC.
-The old key frames use Helvetica Neue and New York, which exist only on Macs. Change them to Inter and Newsreader when redrawing.
+The film uses Inter and Newsreader, the same as the browser slides.
 
 **Shared objects**
 - **The sound wave:** thin amber lines. Mohammed's voice in the film is the same wave as on the title slide.
@@ -176,7 +182,7 @@ The old key frames use Helvetica Neue and New York, which exist only on Macs. Ch
 - One idea per slide, a short title, no paragraphs.
 - Each item fades up on a click, in the order the speaker says it. Nothing moves without a reason.
 - Amber "pills" are only for the three promises.
-- Slides 9, 10, 11 and 13 show the step map at the top right, with the current step in amber.
+- Slides 1 to 16 show their section at the top left. Slides 9 to 15 also show the step map at the top right, with the current step in amber.
 - Slides with numbers have a source line at the bottom left.
 - No clip art, emoji or stock pictures.
 
@@ -190,7 +196,8 @@ If you prefer to continue in PowerPoint only, agree on it first, then stop using
 | Slide text, layout, colours | `docs/presentation/src/deck.html` (one `<section>` per slide; `class="s"` = appears on a click) |
 | What speakers say, times, tips, questions | `docs/presentation/src/script.py` (`[click]` = one click) |
 | Background pictures | `docs/presentation/src/backs.html`, then `node backs.mjs`, then save the PNG as JPG in `bg/` |
-| Film key frames | `docs/film/frames.html`, then `node shot.mjs N=16 meet` in `docs/film/` |
+| Film stills | `docs/film/frames.html`, then `node docs/film/shot.mjs N=64` (or add names, for example `meet joke`) |
+| Draft film: words, voices, timing | `docs/film/film.py`, then `.venv/Scripts/python docs/film/film.py`, then build the slides again |
 
 **You need** Node 22 or newer, Google Chrome and [uv](https://docs.astral.sh/uv/). Then run these in `docs/presentation/src/`, in this order:
 
@@ -207,33 +214,28 @@ uv run --no-project --with python-docx --with python-pptx python pptx_build.py
 - Then open the PowerPoint and click through the slides you changed.
 - If you add or move a slide, also update the slide numbers in `script.py`, `talk-agenda.md`, `PRESENTATION.md` and this file.
 - If Chrome isn't found, set the `CHROME` environment variable to the full path of `chrome.exe`.
-- These scripts were made Windows-ready, but have only been run on a Mac.
+- These scripts have been run on Windows and on a Mac.
 
 For the animation, reuse the working example in `docs/video/v2/`: `voice.py` (free voice and word times), `scene.html` (the picture
 for any second) and `render.mjs` (makes the MP4). Its Chrome path is for Mac, so change that line on Windows.
 
 ## 6. What to do next
 
-**Omar must decide**
-1. Confirm Mohammed's story and the style for the film.
-2. End the film on the joke or on a logo card? *Suggestion: the joke, then straight to the title slide.*
-3. Allow the three app changes below.
+**Omar and Hadi must approve**
+1. The 12 stills and the draft film, before anyone animates.
+2. The new slides and script. Each speaker should read their own part.
 
-**Hadi must decide**
-- Should the joke use the silhouette only, or one close-up of Mohammed's face? *Suggestion: silhouette only.*
-
-**App changes, after Omar agrees** (all in `voice/orchestrator.py` unless noted)
-1. The assistant now asks *"Could you provide credit or debit, and the last 4 digits?"* Slide 12 and the film say *"Is it credit or debit, and what are the last four digits?"* Make the app match (`INDIVIDUAL_SLOT_PROMPTS`, `generate_slot_elicitation`).
-2. The demo account needs a debit card ending in **7410**. New accounts get random numbers (`backend/app/provisioning.py`).
-3. **Bug:** if the model invents a function that doesn't exist, the app does nothing but answers "Done." It should ask the user to repeat (`execute_and_respond`).
-
-After these changes run `python run.py --smoke-test`, and practise the live demo with a real voice.
+**App changes, done on 23 December**
+1. The assistant asks *"Is it credit or debit, and what are the last four digits?"*, the same as slide 12 and the film. The other questions have the same style.
+2. The demo account has a debit card ending in **7410**. Every start of the app makes it active again, so you can rehearse many times.
+3. If the model invents a function that doesn't exist, the app asks the user to repeat. Before, it said "Done."
 
 **Before the presentation**
-- Click through all slides in PowerPoint on the computer you will use.
+- Practise the live demo with a real voice, in a room with noise. Only typed text was tested.
+- Click through all slides in PowerPoint on the computer you will use, and check the sound of the film.
 - Rehearse once alone with a timer, then twice together.
 - Record a backup video of the live demo.
-- Put the film in as the first slide.
+- Replace the draft film with the final one.
 
 ## 7. How we work
 
