@@ -12,7 +12,7 @@ sequenceDiagram
     V->>V: ffmpeg to 16 kHz, speech to text
     V->>M: conversation so far
     M-->>V: {"name": "cancel_card", "arguments": {"card_type": "debit"}}
-    V-->>B: a value is missing: "Could you provide the last 4 digits?" (text + audio)
+    V-->>B: a value is missing: "What are the last four digits?" (text + audio)
     B->>V: "It ends in 7410"
     V->>M: conversation so far
     M-->>V: cancel_card, debit, 7410

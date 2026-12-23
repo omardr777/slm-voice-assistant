@@ -383,48 +383,48 @@ FUNCTION_REQUIRED_ARGS: dict[str, list[str]] = {
     "intent_unclear": [],
 }
 
+# Each entry is a question without capital letter or question mark, so several can be joined.
 INDIVIDUAL_SLOT_PROMPTS: dict[str, dict[str, str]] = {
     "cancel_card": {
-        "card_type": "credit or debit",
-        "card_last_four": "the last 4 digits",
-        "reason": "the reason for cancellation",
+        "card_type": "is it credit or debit",
+        "card_last_four": "what are the last four digits",
     },
     "replace_card": {
-        "card_type": "credit or debit",
-        "card_last_four": "the last 4 digits",
+        "card_type": "is it credit or debit",
+        "card_last_four": "what are the last four digits",
     },
     "activate_card": {
-        "card_last_four": "the last 4 digits of the card",
+        "card_last_four": "what are the last four digits of the card",
     },
     "reset_pin": {
-        "card_type": "credit or debit",
-        "card_last_four": "the last 4 digits",
+        "card_type": "is it credit or debit",
+        "card_last_four": "what are the last four digits",
     },
     "transfer_money": {
-        "amount": "the amount",
-        "from_account": "which account to transfer from",
-        "to_account": "which account to transfer to",
+        "amount": "how much would you like to transfer",
+        "from_account": "which account should it come from",
+        "to_account": "which account should it go to",
     },
     "send_to_beneficiary": {
-        "amount": "the amount",
-        "from_account": "which account to send from",
-        "beneficiary_name": "the beneficiary's name",
+        "amount": "how much would you like to send",
+        "from_account": "which account should it come from",
+        "beneficiary_name": "what is the beneficiary's name",
     },
     "add_beneficiary": {
-        "email": "the beneficiary's email address",
+        "email": "what is the beneficiary's email address",
     },
     "check_balance": {
-        "account_type": "the account type (checking, savings, or credit)",
+        "account_type": "which account is it: checking, savings, or credit",
     },
     "pay_bill": {
-        "payee": "who to pay",
-        "amount": "the amount",
+        "payee": "who would you like to pay",
+        "amount": "how much is the bill",
     },
     "get_statement": {
-        "account_type": "the account type (checking, savings, or credit)",
+        "account_type": "which account is it: checking, savings, or credit",
     },
     "report_fraud": {
-        "card_type": "credit or debit",
+        "card_type": "is it a credit or debit card",
     },
 }
 
@@ -817,7 +817,8 @@ class TextOrchestrator:
             self.reset()
             return None
 
-        if name == "intent_unclear":
+        # The small model can invent a function; never answer "Done." to one that doesn't exist.
+        if name == "intent_unclear" or name not in FUNCTION_REQUIRED_ARGS:
             response = self.generate_clarification_response()
             self.reset()
             return response
@@ -853,11 +854,12 @@ class TextOrchestrator:
     ) -> str:
         individual = INDIVIDUAL_SLOT_PROMPTS.get(function, {})
         questions = [
-            individual.get(arg, f"the {arg.replace('_', ' ')}") for arg in missing_args
+            individual.get(arg, f"what is the {arg.replace('_', ' ')}") for arg in missing_args
         ]
-        if len(questions) == 1:
-            return f"Could you provide {questions[0]}?"
-        return f"Could you provide {', '.join(questions[:-1])}, and {questions[-1]}?"
+        text = questions[-1]
+        if len(questions) > 1:
+            text = f"{', '.join(questions[:-1])}, and {text}"
+        return f"{text[0].upper()}{text[1:]}?"
 
     def execute_and_respond(self, function: str, arguments: dict) -> str:
         started = time.perf_counter()

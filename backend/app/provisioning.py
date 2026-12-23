@@ -18,9 +18,15 @@ def _random_last_four() -> str:
 
 
 def create_user_with_defaults(
-    db: Session, email: str, password: str, balances: dict[str, float] | None = None
+    db: Session,
+    email: str,
+    password: str,
+    balances: dict[str, float] | None = None,
+    card_numbers: dict[str, str] | None = None,
 ) -> models.User:
+    """``card_numbers`` fixes the last four digits per card type; the others are random."""
     balances = balances or DEFAULT_STARTING_BALANCE
+    card_numbers = card_numbers or {}
 
     user = models.User(email=email, hashed_password=auth.hash_password(password))
     db.add(user)
@@ -35,6 +41,7 @@ def create_user_with_defaults(
             )
         )
     for card_type in DEFAULT_CARD_TYPES:
-        db.add(models.Card(user_id=user.id, type=card_type, last_four=_random_last_four()))
+        last_four = card_numbers.get(card_type) or _random_last_four()
+        db.add(models.Card(user_id=user.id, type=card_type, last_four=last_four))
 
     return user
