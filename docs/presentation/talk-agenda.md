@@ -5,7 +5,7 @@
 - Length: 20 minutes including a 1-minute film. Questions come after.
 - Order: film (added later) → overview → gap and effect → technical part, from the data pipeline to the output → live demo.
 - Thread: Mohammed's sentence, "Cancel my card. Right now!"
-- Speakers: Omar (overview, demo), Hadi Al-Shalabi (gap), Hadi Al Abuallairat (pipeline, data), Ali (training), Raed (step by step), Hassan (results).
+- Speakers: Omar (overview, system flow, demo), Hadi Al-Shalabi (gap), Hadi Al Abuallairat (pipeline, data), Ali (training), Raed (step by step), Hassan (results).
 - Style: Cinematic Futuristic Editorial, same identity as the film. PowerPoint, builds on click, script in the notes.
 - Title slide keeps the official title and names, because this is a graded submission.
 
@@ -39,17 +39,20 @@ Technical depth: every step, each tied to a benefit.
 0. Film, then title
 1. What just happened? (Omar)
 2. He says it, the bank does it + the three promises (Omar)
-3. Today, every option gives something up (Hadi Al-Shalabi)
-4. The research gap (Hadi Al-Shalabi)
-5. A small language model alone: 3% right (Hadi Al-Shalabi)
-6. The pipeline map (Hadi Al Abuallairat)
-7. Functions: all the organization gives (Hadi Al Abuallairat)
-8. Generated training data (Hadi Al Abuallairat)
-9. Fine-tuning with LoRA (Ali)
-10. Mohammed's request, step by step (Raed)
-11. Results: ours, untrained, Gemini (Hassan)
-12. Not proven yet (Hassan)
-13. Live demo, then the three promises again (Omar)
+3. One voice turn: speech to text, small model, rules, bank, text to speech (Omar)
+4. The rules decide what happens next (Omar)
+5. Today, every option gives something up (Hadi Al-Shalabi)
+6. The research gap (Hadi Al-Shalabi)
+7. A small language model alone: 3% right (Hadi Al-Shalabi)
+8. The pipeline map (Hadi Al Abuallairat)
+9. Functions: all the organization gives (Hadi Al Abuallairat)
+10. Generated training data (Hadi Al Abuallairat)
+11. Fine-tuning with LoRA (Ali)
+12. Mohammed's request, step by step (Raed)
+13. Results: ours, untrained, Gemini (Hassan)
+14. Not proven yet (Hassan)
+15. Live demo, then the three promises again (Omar)
 
 Dropped: "What changes if it works" (now the three promises).
-Time changes: Ali 3:00 to 2:30, Hassan 2:30 to 3:00.
+Slides 3 and 4 were added later to show the flow of the running system.
+Times: Omar 3:30, Hadi Al-Shalabi 2:30, Hadi Al Abuallairat 3:00, Ali 2:30, Raed 2:30, Hassan 3:00, Omar 1:00. With the film: 19 minutes.

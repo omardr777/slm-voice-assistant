@@ -1,13 +1,13 @@
 // Headless Chrome over the DevTools protocol, no dependencies. Needs Node 22+ and Chrome (or set CHROME).
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
-const BIN = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
+const BIN = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', ...['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'].map(k => process.env[k] && process.env[k] + '\\Google\\Chrome\\Application\\chrome.exe'), '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
 export async function launch(w = 1600, h = 900) {
   if (!BIN) throw Error('Chrome not found. Set CHROME=/path/to/chrome');
   const prof = fs.mkdtempSync(os.tmpdir() + '/explainer-'), port = 9300 + Math.floor(Math.random() * 600);
-  const proc = spawn(BIN, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, `--window-size=${w},${h}`, '--hide-scrollbars', '--allow-file-access-from-files', '--no-first-run', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', 'about:blank'], { stdio: 'ignore' });
+  const proc = spawn(BIN, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, `--window-size=${w},${h}`, '--hide-scrollbars', '--allow-file-access-from-files', '--no-first-run', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', 'about:blank'], { stdio: 'ignore' });
   const open = async url => {
-    let t; for (let i = 0; i < 60 && !t; i++) try { t = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURI(url)}`, { method: 'PUT' })).json(); } catch { await sleep(200); }
+    let t; for (let i = 0; i < 60 && !t; i++) try { t = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURI(url.replaceAll('\\', '/'))}`, { method: 'PUT' })).json(); } catch { await sleep(200); }
     if (!t) throw Error('Chrome did not start');
     const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
     let id = 0; const wait = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); wait.get(m.id)?.(m); wait.delete(m.id); };
