@@ -1,5 +1,7 @@
 # Slides and videos
 
+Continuing this work? Read [HANDOFF.md](HANDOFF.md) first: decisions, design, film script and open questions.
+
 ## Graduation presentation
 
 | File | What it is |
@@ -9,7 +11,7 @@
 | [presentation/Speaker Script.docx](<presentation/Speaker Script.docx>) | What each speaker says, with click cues, timing and expected questions |
 | [presentation/slides-backup.pdf](presentation/slides-backup.pdf) | The same slides without animation |
 | [presentation/talk-agenda.md](presentation/talk-agenda.md) | The agreed story, order, speakers and the evidence behind each number |
-| [presentation/evidence/](presentation/evidence/) | The comparison on slides 5 and 11: `compare.py` and every raw answer |
+| [presentation/evidence/](presentation/evidence/) | The comparison on slides 7 and 13: `compare.py` and every raw answer |
 
 The film is not finished. When it is, add it as the first slide of `Presentation.pptx`.
 
@@ -18,7 +20,7 @@ To change them, edit `presentation/src/deck.html` or `presentation/src/script.py
 (script; it reports any click that does not match the slides), then `node extract.mjs` and
 `uv run --no-project --with python-docx --with python-pptx python pptx_build.py` (PowerPoint). This replaces edits made in PowerPoint.
 
-**Order:** film and overview (Omar), the gap (Hadi Al-Shalabi), pipeline and data (Hadi Al Abuallairat), fine-tuning (Ali),
+**Order:** film, overview and how one request flows (Omar), the gap (Hadi Al-Shalabi), pipeline and data (Hadi Al Abuallairat), fine-tuning (Ali),
 Mohammed's request step by step (Raed), results and limits (Hassan), live demo (Omar). Three promises return through the
 talk: private, no ML team, low cost. Before presenting, the demo account needs a debit card ending in 7410.
 

@@ -1,0 +1,3 @@
+// node shot.mjs [N=64] [names...]  ->  keyframes/<name>.png   (N = renders averaged per picture: 16 is quick, 160 is final quality)
+import {launch,sleep} from '../presentation/src/chrome.mjs';import fs from 'node:fs';const D=import.meta.dirname,a=process.argv.slice(2),N=+(a.find(x=>x.startsWith('N='))?.slice(2)||0),c=await launch(),p=await c.open(`file://${D}/frames.html`);await sleep(1200);await p.ev('window.ready');
+const q=a.filter(x=>!x.includes('='));for(const k of q.length?q:await p.ev('names'))try{fs.writeFileSync(`${D}/keyframes/${k}.png`,Buffer.from(await p.ev(`frame('${k}',${N})`),'base64'));console.log(k)}catch(e){console.log(k,e.message)}await c.close();

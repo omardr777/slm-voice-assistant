@@ -3,7 +3,7 @@
 BankCo voice assistant: speech → text → small model → fixed dialogue rules → bank API → speech.
 Read [docs/PROJECT.md](docs/PROJECT.md) for the goal and status, then the doc for your task:
 [SETUP](docs/SETUP.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [TRAINING](docs/TRAINING.md) ·
-[PRESENTATION](docs/PRESENTATION.md) · [report](docs/report/REPORT.md) (long: search it, don't load it all).
+[PRESENTATION](docs/PRESENTATION.md) · [HANDOFF](docs/HANDOFF.md) (slides and film: decisions, design, next steps) · [report](docs/report/REPORT.md) (long: search it, don't load it all).
 
 ## Commands
 
