@@ -48,7 +48,7 @@ for d in json.loads((H/'pptx.json').read_text(encoding='utf-8')):
     s=P.slides.add_slide(P.slide_layouts[5]); title=s.shapes.title; used=False
     _,rid=s.part.get_or_add_image_part(str(H/f'pptx-bg/{d["id"]}.jpg'))
     s._element.cSld.insert(0,etree.fromstring(f'<p:bg xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:bgPr><a:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>'))
-    if d['id']=='film': film(s,H/'../../film/mohammeds-trip-draft.mp4',H/'bg/film.jpg')
+    if d['id']=='film': film(s,H/'../../film/mohammeds-trip-full.mp4',H/'bg/film.jpg')
     groups={}
     for it in d['items']:
         x,y,w,h=it['b']

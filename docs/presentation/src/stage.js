@@ -20,11 +20,13 @@ const addM = new THREE.ShaderMaterial({ uniforms: { m: { value: rt.texture }, w:
 const outM = new THREE.ShaderMaterial({ uniforms: { m: { value: acc.texture }, ex: { value: 1 }, hi: { value: 0 } }, vertexShader: vs, depthTest: false, fragmentShader: `uniform sampler2D m;uniform float ex,hi;varying vec2 u;
  vec3 neutral(vec3 c){float a=.76,d=.15,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<a)return c;float e=1.-a,n=1.-e*e/(p+e-a);c*=n/p;float g=1.-1./(d*(p-n)+1.);return mix(c,vec3(n),g);}
  void main(){vec3 c=texture2D(m,u).rgb*ex;c=hi>0.?max(c-hi,vec3(0.))*.5:neutral(c);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}` });
+// L.move(i, N) runs before every sample, so an animated film gets real motion blur
 // L: {scene, to, dist, az, el, fov, blur, focus, lights:[{l, pos, r}], ex, bloom, hi, grain, vig, type(k), N}
 const shoot = (L, out) => {
-  const N = L.N || 160, cam = new THREE.PerspectiveCamera(L.fov || 28, 16 / 9, .5, 400), to = new V3(...L.to), az = (L.az || 0) * Math.PI / 180, el = (L.el || 0) * Math.PI / 180;
+  const N = L.N || 160, cam = new THREE.PerspectiveCamera(L.fov || 28, 16 / 9, .5, 400);
   R.setRenderTarget(acc); R.setClearColor(0, 1); R.clear();
   for (let i = 0; i < N; i++) {
+    L.move?.(i, N); const to = new V3(...L.to), az = (L.az || 0) * Math.PI / 180, el = (L.el || 0) * Math.PI / 180;
     const [a, b] = ham(i, N), dir = new V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); cam.position.copy(to).addScaledVector(dir, L.dist); cam.lookAt(to); cam.updateMatrixWorld();
     const r = Math.sqrt(a) * (L.blur || 0), th = b * TAU, dx = r * Math.cos(th), dy = r * Math.sin(th), n = cam.near, foc = L.focus || L.dist, top = n * Math.tan(cam.fov * Math.PI / 360), right = top * 16 / 9, sx = -dx * n / foc + (rnd(i) - .5) * 2 * right / 1920, sy = -dy * n / foc + (rnd(i + 999) - .5) * 2 * top / 1080;
     cam.position.addScaledVector(new V3().setFromMatrixColumn(cam.matrixWorld, 0), dx).addScaledVector(new V3().setFromMatrixColumn(cam.matrixWorld, 1), dy); cam.updateMatrixWorld();

@@ -12,7 +12,7 @@ Read this whole file first. Status words: **Agreed** = decided, don't reopen wit
 | Slides (PowerPoint: film, title, 17 slides, ending, 7 backups) | Rebuilt on 23 December from the final report. Omar and the speakers have not reviewed them |
 | Speaker script (Word, also in the PowerPoint notes) | Rewritten for the new slides. Not rehearsed yet |
 | Comparison with Gemini | Done, don't pay to run it again. It is not in the report, so it is only on backup slide B3 |
-| Film "Mohammed's Trip" | Story, style and ending confirmed. All 12 stills are drawn. A **draft** film made from the stills is on the first slide. Not animated yet |
+| Film "Mohammed's Trip" | Story, style and ending confirmed. **Finished** and on the first slide: [mohammeds-trip-full.mp4](film/mohammeds-trip-full.mp4), 1:53, music at 40% as Omar chose |
 | App changes that make the live demo match the film | Done and tested with typed text. Not tested with a real voice |
 
 ## 2. The presentation
@@ -51,7 +51,7 @@ Read this whole file first. Status words: **Agreed** = decided, don't reopen wit
 | 14–16 | Hassan Leskafi | 14:00–17:15 | Evaluation plan · prototype results · status and next steps |
 | 17, ending | Omar Hejazi | 17:15–19:00 | **Prototype**, live · the three promises again |
 
-The limit is 20 minutes for the film, the talk and the prototype together. One minute is spare. If the talk is too long, shorten slide 6 first, then slide 14.
+The limit is 20 minutes for the film, the talk and the prototype together. The times above assume a one-minute film. The final film is 1:53, so everything moves about a minute later and **nothing is spare**: shorten slide 6 first, then slide 14, or cut the overview, because the film already explains the flow.
 Backups for questions: B1 why 16-bit, B2 protections, B3 untrained model and Gemini, B4 requirements, B5 design choices, B6 project management, B7 changes after the midterm.
 
 ### What we may and may not say
@@ -116,7 +116,20 @@ Drawn on 23 December from the script above, in this order. **Omar and Hadi must 
 | ![Empty slots](film/keyframes/slots.jpg) | ![Filled slots](film/keyframes/filled.jpg) | ![Cancelled](film/keyframes/cancelled.jpg) |
 | ![Relief](film/keyframes/relief.jpg) | ![New phone](film/keyframes/phone.jpg) | ![The joke](film/keyframes/joke.jpg) |
 
-[mohammeds-trip-draft.mp4](film/mohammeds-trip-draft.mp4) is a 54-second draft: these stills with a slow camera move, free Kokoro voices, simple sounds and subtitles.
+**The animated film is [mohammeds-trip.mp4](film/mohammeds-trip.mp4)** (47 seconds, 60 frames per second, [credits](film/CREDITS.md)).
+Omar asked for it to be made with [Cinetic](https://github.com/Leonxlnx/cinetic), a motion design guide for agents. What it changed:
+- Things really move: a jointed walk, the theft, the laptop, the form. One shot leads into the next, for example the form flips and becomes the card.
+- The sound waves follow the real loudness of each voice, and every event lands on its word.
+- The music stops at the theft, plays quietly in the café, and stops dead before the joke.
+
+**Two-minute version: [mohammeds-trip-full.mp4](film/mohammeds-trip-full.mp4)** (1:53). Omar asked for a film of about 2 minutes on 23 December:
+- **Part 1** is the 47-second story above, unchanged. Omar: "keep it".
+- **Part 2** explains the flow of the platform for **any** organization, with no Mohammed and no example sentences:
+  Functions → Generate → Check → Train → Test, then Voice → Text → Small model → Rules → App → Reply, then the whole map.
+- Omar rejected two other ideas for part 2: a poetic one (a light inside a building) and one that followed Mohammed's sentence.
+- The film is now about a minute longer, so the talk needs about a minute less. The overview can be shorter, because part 2 explains the flow.
+
+[mohammeds-trip-draft.mp4](film/mohammeds-trip-draft.mp4) is the older 54-second draft: these stills with a slow camera move, free Kokoro voices, simple sounds and subtitles.
 
 ### Rejected, don't propose again
 
@@ -136,9 +149,9 @@ Omar's rules for the film: clear and simple, real storytelling, no numbers, no e
 
 1. ~~Omar confirms the story, style and ending.~~ Done.
 2. ~~Draw every shot as a still picture.~~ Done. **Now Omar and Hadi approve them.**
-3. Animate with the free Kokoro voice. Both approve the full film.
+3. ~~Animate with the free Kokoro voice.~~ Done. Omar approved it on 24 December.
 4. **Only then** record a paid voice. Omar was clear: **don't spend any voice credits until the film is approved.**
-5. Replace the draft film and build the slides again.
+5. ~~Put the film on the first slide.~~ Done.
 
 ## 4. Visual identity: Cinematic Futuristic Editorial
 
@@ -188,6 +201,8 @@ The film uses Inter and Newsreader, the same as the browser slides.
 
 ## 5. How to change things
 
+**`Presentation.pptx` is now the team's own file** (24 December, with Hadi Al-Shalabi's notes and the final film). It still matches the code, but if you edit it by hand, copy the change into `src/` too.
+
 **Don't edit the PowerPoint or Word files by hand.** They are built from code, and the next build replaces them.
 If you prefer to continue in PowerPoint only, agree on it first, then stop using the build.
 
@@ -197,7 +212,8 @@ If you prefer to continue in PowerPoint only, agree on it first, then stop using
 | What speakers say, times, tips, questions | `docs/presentation/src/script.py` (`[click]` = one click) |
 | Background pictures | `docs/presentation/src/backs.html`, then `node backs.mjs`, then save the PNG as JPG in `bg/` |
 | Film stills | `docs/film/frames.html`, then `node docs/film/shot.mjs N=64` (or add names, for example `meet joke`) |
-| Draft film: words, voices, timing | `docs/film/film.py`, then `.venv/Scripts/python docs/film/film.py`, then build the slides again |
+| **Animated film** | `docs/film/`: words in `voice.py`, pictures in `film.html`, sounds in `sound.py`. Then run `voice.py`, `node render.mjs`, `sound.py` in this order. Part 2: words in `voice.py` (`PLATFORM`), pictures in `platform.html`, sounds in `platform_sound.py`; run `voice.py 2`, `node render.mjs part=2`, `platform_sound.py`, which also joins both parts. `node render.mjs 3.5 12` draws only those seconds to `build/look.jpg` |
+| Older draft film: words, voices, timing | `docs/film/film.py`, then `.venv/Scripts/python docs/film/film.py`, then build the slides again |
 
 **You need** Node 22 or newer, Google Chrome and [uv](https://docs.astral.sh/uv/). Then run these in `docs/presentation/src/`, in this order:
 
@@ -222,7 +238,7 @@ for any second) and `render.mjs` (makes the MP4). Its Chrome path is for Mac, so
 ## 6. What to do next
 
 **Omar and Hadi must approve**
-1. The 12 stills and the draft film, before anyone animates.
+1. ~~The film.~~ Approved by Omar on 24 December.
 2. The new slides and script. Each speaker should read their own part.
 
 **App changes, done on 23 December**
@@ -235,7 +251,7 @@ for any second) and `render.mjs` (makes the MP4). Its Chrome path is for Mac, so
 - Click through all slides in PowerPoint on the computer you will use, and check the sound of the film.
 - Rehearse once alone with a timer, then twice together.
 - Record a backup video of the live demo.
-- Replace the draft film with the final one.
+- Add the music credit to the last slide ([text](film/CREDITS.md)).
 
 ## 7. How we work
 

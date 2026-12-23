@@ -13,7 +13,8 @@ Continuing this work? Read [HANDOFF.md](HANDOFF.md) first: decisions, design, fi
 | [presentation/talk-agenda.md](presentation/talk-agenda.md) | The agreed story, order, speakers and the evidence behind each number |
 | [presentation/evidence/](presentation/evidence/) | The comparison on backup slide B3: `compare.py` and every raw answer |
 
-The first slide is a **draft** of the film ([film/mohammeds-trip-draft.mp4](film/mohammeds-trip-draft.mp4)). The right arrow starts it.
+The first slide is the film ([film/mohammeds-trip-full.mp4](film/mohammeds-trip-full.mp4), 1:53). The right arrow starts it. In PowerPoint it is inside the file;
+`slides.html` plays it from `docs/film/`, so keep both folders together. The music needs a credit ([film/CREDITS.md](film/CREDITS.md)).
 
 To change them, edit `presentation/src/deck.html` or `presentation/src/script.py`, then run in `presentation/src/`:
 `node build.mjs` (browser slides and PDF, needs Chrome), `uv run --no-project --with python-docx python script.py`
